@@ -186,6 +186,7 @@ o usa `gradient_accumulation_steps` en `config/models.yaml`.
 
 ```python
 import pandas as pd
+
 inv = pd.read_csv("data/interim/inventory.csv")
 pending = inv[inv["status"] != "downloaded"]
 pending.to_csv("data/interim/inventory_pending.csv", index=False)

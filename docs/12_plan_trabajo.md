@@ -1,5 +1,10 @@
 # Plan de trabajo
 
+> **Nota:** este es el plan conservador de 24 semanas. Para la variante
+> comprimida (fast-track de 1.000 pares en ~5 semanas, con la aritmética de
+> limitantes y las palancas de compresión), ver
+> [`15_cronograma_limitantes.md`](15_cronograma_limitantes.md).
+
 ## 1. Objetivo y alcance
 
 Construir un corpus de **3.100 pares pregunta-respuesta** de presidentes de

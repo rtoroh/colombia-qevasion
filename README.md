@@ -1,5 +1,10 @@
 # QEvasion Colombia
 
+[![CI](https://github.com/rtoroh/colombia-qevasion/actions/workflows/ci.yml/badge.svg)](https://github.com/rtoroh/colombia-qevasion/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+
 Pipeline reproducible para construir, anotar y evaluar un corpus de **evasión de preguntas** de los presidentes de Colombia entre 2002 y 2026.
 
 El proyecto adapta la tarea y la taxonomía de [QEvasion / CLARITY-SemEval-2026](https://github.com/konstantinosftw/Question-Evasion) al español colombiano:
@@ -37,7 +42,8 @@ data/processed/demo/
 Verificación rápida:
 
 ```bash
-python -m pytest -q          # 26 tests
+python -m pytest -q          # 89 tests
+python -m pytest -q --cov    # con cobertura (umbral minimo: 55%)
 python -m colombia_qevasion.cli check
 ```
 
@@ -99,7 +105,7 @@ colombia-qevasion/
 ├── docs/                    # metodología, pipeline, revisión, ética
 ├── reports/                 # plantillas de informe y dataset card
 ├── scripts/                 # utilidades (check_environment)
-└── tests/                   # 26 pruebas unitarias
+└── tests/                   # 89 pruebas unitarias (CI: Ubuntu + Windows, Python 3.10/3.12)
 ```
 
 ---
@@ -140,6 +146,12 @@ Si tu tarea es **evaluar el pipeline y la metodología**, empieza por:
 2. [`docs/01_metodologia.md`](docs/01_metodologia.md) — decisiones metodológicas y justificación.
 3. [`docs/10_checklist_calidad.md`](docs/10_checklist_calidad.md) — checklist por etapa.
 4. [`reports/review_findings_template.md`](reports/review_findings_template.md) — formato para registrar hallazgos.
+
+Si tu tarea es **planeación y operación**, consulta:
+
+- [`docs/13_recoleccion_datos.md`](docs/13_recoleccion_datos.md) — estrategia de recolección del corpus (capas, descubrimiento, yield pilot, ciclo semanal).
+- [`docs/14_infraestructura.md`](docs/14_infraestructura.md) — dónde corre cada etapa (GPU local, Colab, Label Studio, CI) y costos.
+- [`docs/15_cronograma_limitantes.md`](docs/15_cronograma_limitantes.md) — cronograma, limitantes y plan fast-track.
 
 La demo está diseñada para que la revisión no dependa de GPU, red ni datos sensibles.
 

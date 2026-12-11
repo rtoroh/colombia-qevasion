@@ -14,6 +14,9 @@
 | [`10_checklist_calidad.md`](10_checklist_calidad.md) | Criterios de aceptación por etapa | Líder de calidad |
 | [`11_decisiones.md`](11_decisiones.md) | Registro de decisiones (ADR) | Todos |
 | [`12_plan_trabajo.md`](12_plan_trabajo.md) | Cronograma, cuotas y entregables | Coordinación |
+| [`13_recoleccion_datos.md`](13_recoleccion_datos.md) | **Estrategia de recolección ("minería")**: capas de datos, descubrimiento, yield pilot, ciclo semanal y compuertas | Equipo de recolección, ingeniería |
+| [`14_infraestructura.md`](14_infraestructura.md) | **Dónde corre cada etapa**: GPU local, Colab, Label Studio, CI, entornos Python y costos | Equipo técnico, coordinación |
+| [`15_cronograma_limitantes.md`](15_cronograma_limitantes.md) | **Por qué 10–12 semanas**: aritmética de anotación, compuertas, palancas de compresión y plan fast-track | Coordinación, revisores |
 
 ## Documentos externos al directorio
 
@@ -30,3 +33,7 @@
 **Anotador:** `codebook_es` → `05` → `pilot_plan`.
 
 **Ingeniero:** `02` → `03` → `09` → `10`.
+
+**Coordinación / planeación:** `12` → `15` → `13` → `14`.
+
+**Investigador que reutiliza el corpus:** `01` → `06` → `13` → `14`.
