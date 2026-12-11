@@ -44,9 +44,7 @@ def adjudicate_long(
         label, resolved = majority_vote(values)
         clean = [str(value) for value in values if not is_missing(value)]
         counts = Counter(clean)
-        agreement = (
-            counts.most_common(1)[0][1] / len(clean) if clean else 0.0
-        )
+        agreement = counts.most_common(1)[0][1] / len(clean) if clean else 0.0
         rows.append(
             {
                 unit_col: unit,
@@ -54,9 +52,7 @@ def adjudicate_long(
                 f"{prefix}_resolved": resolved,
                 f"{prefix}_n_raters": len(clean),
                 f"{prefix}_agreement": round(agreement, 4),
-                f"{prefix}_votes": "|".join(
-                    f"{key}:{value}" for key, value in sorted(counts.items())
-                ),
+                f"{prefix}_votes": "|".join(f"{key}:{value}" for key, value in sorted(counts.items())),
             }
         )
     return pd.DataFrame(rows)

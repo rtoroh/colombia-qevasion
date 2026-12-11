@@ -37,7 +37,9 @@ def validate_dataset(
     if duplicated_ids:
         report.errors.append(f"pair_id duplicados: {duplicated_ids[:10]}")
 
-    empty_questions = int((df["question"].map(lambda value: len(normalize_text(str(value)).split())) == 0).sum())
+    empty_questions = int(
+        (df["question"].map(lambda value: len(normalize_text(str(value)).split())) == 0).sum()
+    )
     empty_answers = int((df["answer"].map(lambda value: len(normalize_text(str(value)).split())) == 0).sum())
     if empty_questions:
         report.errors.append(f"{empty_questions} preguntas vacias.")
@@ -76,8 +78,7 @@ def validate_dataset(
 
         if "clarity_label" in df.columns:
             inconsistent = df[
-                (df["clarity_label"].fillna("") == "Clear Reply")
-                & (df["evasion_label"].fillna("") != "")
+                (df["clarity_label"].fillna("") == "Clear Reply") & (df["evasion_label"].fillna("") != "")
             ]
             if len(inconsistent):
                 report.warnings.append(

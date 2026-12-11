@@ -39,14 +39,12 @@ def _label_column(task: str) -> str:
 
 
 def _text(df: pd.DataFrame, separator: str) -> list[str]:
-    return (
-        df["question"].fillna("").astype(str)
-        + separator
-        + df["answer"].fillna("").astype(str)
-    ).tolist()
+    return (df["question"].fillna("").astype(str) + separator + df["answer"].fillna("").astype(str)).tolist()
 
 
-def _training_arguments(output_dir: Path, seed: int, epochs: int, batch_size: int, lr: float, weight_decay: float) -> Any:
+def _training_arguments(
+    output_dir: Path, seed: int, epochs: int, batch_size: int, lr: float, weight_decay: float
+) -> Any:
     from transformers import TrainingArguments
 
     kwargs: dict[str, Any] = {
@@ -92,7 +90,6 @@ def _fit_fold(
     lr: float,
     weight_decay: float,
 ) -> dict[str, Any]:
-    import torch
     from datasets import Dataset
     from transformers import (
         AutoModelForSequenceClassification,
@@ -143,9 +140,7 @@ def _fit_fold(
         logits, true_labels = eval_prediction
         predictions = np.argmax(logits, axis=-1)
         return {
-            "macro_f1": float(
-                f1_score(true_labels, predictions, average="macro", zero_division=0)
-            ),
+            "macro_f1": float(f1_score(true_labels, predictions, average="macro", zero_division=0)),
             "accuracy": float(accuracy_score(true_labels, predictions)),
         }
 
@@ -264,9 +259,7 @@ def train_encoder(
             "task": task,
             "split": "leave_one_president_out",
             "folds": folds,
-            "mean_macro_f1": float(np.mean([fold["macro_f1"] for fold in folds.values()]))
-            if folds
-            else None,
+            "mean_macro_f1": float(np.mean([fold["macro_f1"] for fold in folds.values()])) if folds else None,
         }
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "lopo_summary.json").write_text(

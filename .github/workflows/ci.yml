@@ -7,12 +7,27 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install "ruff>=0.6"
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+
+  test:
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +38,17 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Check environment
         run: python scripts/check_environment.py
-      - name: Tests
-        run: python -m pytest -q
+      - name: Tests with coverage
+        run: |
+          python -m pytest -q --cov --cov-report=term-missing --cov-report=xml
+      - name: Coverage threshold
+        run: python -m coverage report
+      - name: Upload coverage artifact
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
       - name: Demo smoke test
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: python -m colombia_qevasion.cli demo --out data/processed/ci_demo --n-sources 8 --pairs-per-source 6

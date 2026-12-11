@@ -94,9 +94,10 @@ def discover_links(index_url: str, contains: str = "", limit: int = 200) -> list
     No descarga contenido; solo devuelve URLs absolutas que contienen
     ``contains``.
     """
+    from urllib.parse import urljoin
+
     import requests
     from bs4 import BeautifulSoup
-    from urllib.parse import urljoin
 
     response = requests.get(index_url, timeout=30, headers={"User-Agent": USER_AGENT})
     response.raise_for_status()

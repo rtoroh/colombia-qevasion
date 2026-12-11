@@ -95,9 +95,7 @@ def alpha_from_long(
         return {"alpha": float("nan"), "n_units": 0, "n_raters": 0, "coverage": 0.0}
 
     units = pivot.values.tolist()
-    comparable = sum(
-        1 for unit in units if len([value for value in unit if not is_missing(value)]) >= 2
-    )
+    comparable = sum(1 for unit in units if len([value for value in unit if not is_missing(value)]) >= 2)
     return {
         "alpha": alpha_nominal(units),
         "n_units": int(len(pivot)),
@@ -115,11 +113,7 @@ def bootstrap_alpha(
 ) -> dict[str, float]:
     """Intervalo de confianza bootstrap percentil para alpha."""
     rng = np.random.default_rng(seed)
-    rated = [
-        list(unit)
-        for unit in units
-        if len([value for value in unit if not is_missing(value)]) >= 2
-    ]
+    rated = [list(unit) for unit in units if len([value for value in unit if not is_missing(value)]) >= 2]
     if not rated:
         return {"alpha": float("nan"), "lower": float("nan"), "upper": float("nan")}
 

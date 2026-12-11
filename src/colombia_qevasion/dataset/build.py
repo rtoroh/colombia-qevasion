@@ -158,12 +158,8 @@ def write_dataset(
         "rows": int(len(df)),
         "columns": list(df.columns),
         "counts_by_president": df["president"].value_counts().to_dict() if "president" in df else {},
-        "counts_by_clarity": (
-            df["clarity_label"].value_counts().to_dict() if "clarity_label" in df else {}
-        ),
-        "counts_by_evasion": (
-            df["evasion_label"].value_counts().to_dict() if "evasion_label" in df else {}
-        ),
+        "counts_by_clarity": (df["clarity_label"].value_counts().to_dict() if "clarity_label" in df else {}),
+        "counts_by_evasion": (df["evasion_label"].value_counts().to_dict() if "evasion_label" in df else {}),
         "extra": metadata or {},
     }
     meta_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

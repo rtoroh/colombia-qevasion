@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import pandas as pd
 
@@ -31,11 +31,7 @@ def _label_column(task: str) -> str:
 
 
 def _text_series(df: pd.DataFrame, separator: str) -> pd.Series:
-    return (
-        df["question"].fillna("").astype(str)
-        + separator
-        + df["answer"].fillna("").astype(str)
-    )
+    return df["question"].fillna("").astype(str) + separator + df["answer"].fillna("").astype(str)
 
 
 def build_pipeline(seed: int) -> Any:

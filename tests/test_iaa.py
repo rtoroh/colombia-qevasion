@@ -30,9 +30,17 @@ def test_alpha_from_long_dataframe():
         {
             "pair_id": ["1", "1", "1", "2", "2", "2", "3", "3", "3"],
             "annotator": ["a", "b", "c"] * 3,
-            "clarity_label": ["Clear Reply", "Clear Reply", "Clear Reply",
-                              "Ambiguous", "Ambiguous", "Clear Non-Reply",
-                              "Clear Non-Reply", "Clear Non-Reply", "Clear Non-Reply"],
+            "clarity_label": [
+                "Clear Reply",
+                "Clear Reply",
+                "Clear Reply",
+                "Ambiguous",
+                "Ambiguous",
+                "Clear Non-Reply",
+                "Clear Non-Reply",
+                "Clear Non-Reply",
+                "Clear Non-Reply",
+            ],
         }
     )
     result = alpha_from_long(df)

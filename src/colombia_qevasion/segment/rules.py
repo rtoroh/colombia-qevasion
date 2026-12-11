@@ -192,7 +192,9 @@ def segment_turns(
         Lista de diccionarios compatibles con ``QAPair`` (sin metadatos de fuente).
     """
     settings = config.project().get("segmentation", {})
-    min_answer = int(min_answer_words if min_answer_words is not None else settings.get("min_answer_words", 8))
+    min_answer = int(
+        min_answer_words if min_answer_words is not None else settings.get("min_answer_words", 8)
+    )
     min_question = int(
         min_question_words if min_question_words is not None else settings.get("min_question_words", 4)
     )
@@ -244,9 +246,7 @@ def segment_turns(
             continue
 
         is_journalist_question = (
-            turn.role in QUESTION_ROLES
-            and is_question(text)
-            and len(text.split()) >= min_question
+            turn.role in QUESTION_ROLES and is_question(text) and len(text.split()) >= min_question
         )
 
         if is_journalist_question:

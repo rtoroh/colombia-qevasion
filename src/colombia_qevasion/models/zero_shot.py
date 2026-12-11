@@ -70,9 +70,7 @@ def predict_one(
             {"role": "system", "content": system},
             {
                 "role": "user",
-                "content": USER_PROMPT.format(
-                    president=president, question=question, answer=answer
-                ),
+                "content": USER_PROMPT.format(president=president, question=question, answer=answer),
             },
         ],
     )

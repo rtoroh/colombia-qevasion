@@ -27,7 +27,7 @@ def _parse_json(content: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         match = JSON_BLOCK_RE.search(content)
         if not match:
-            raise ValueError("El LLM no devolvio JSON reconocible.")
+            raise ValueError("El LLM no devolvio JSON reconocible.") from None
         return json.loads(match.group(0))
 
 
@@ -47,9 +47,7 @@ def segment_with_llm(
         try:
             from openai import OpenAI
         except ImportError as exc:  # pragma: no cover - depende del entorno
-            raise RuntimeError(
-                "Falta el paquete openai. Instala con: pip install -e '.[llm]'"
-            ) from exc
+            raise RuntimeError("Falta el paquete openai. Instala con: pip install -e '.[llm]'") from exc
         if not os.environ.get("OPENAI_API_KEY"):
             raise RuntimeError("Define OPENAI_API_KEY para usar segmentacion con LLM.")
         client = OpenAI()

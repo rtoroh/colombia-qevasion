@@ -9,8 +9,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from .. import config
-from ..schema import normalize_text
 from ..logging_utils import get_logger
+from ..schema import normalize_text
 
 LOGGER = get_logger(__name__)
 

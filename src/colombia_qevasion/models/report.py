@@ -37,8 +37,7 @@ def build_markdown_report(
         for result in results:
             confidence = result.get("bootstrap") or {}
             interval = (
-                f"[{confidence.get('lower', float('nan')):.3f}, "
-                f"{confidence.get('upper', float('nan')):.3f}]"
+                f"[{confidence.get('lower', float('nan')):.3f}, {confidence.get('upper', float('nan')):.3f}]"
                 if confidence
                 else "-"
             )
@@ -61,8 +60,7 @@ def build_markdown_report(
             if not per_class:
                 continue
             lines.append(
-                f"### {result.get('model', '?')} - {result.get('task', '?')} "
-                f"({result.get('_file', '')})"
+                f"### {result.get('model', '?')} - {result.get('task', '?')} ({result.get('_file', '')})"
             )
             lines.extend(
                 [

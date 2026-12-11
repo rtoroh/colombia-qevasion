@@ -186,15 +186,10 @@ def generate_transcripts(
             topic = TOPICS[int(rng.integers(0, len(TOPICS)))]
             department = DEPARTMENTS[int(rng.integers(0, len(DEPARTMENTS)))]
             year = source_date.year
-            question = QUESTIONS[int(rng.integers(0, len(QUESTIONS)))].format(
-                topic=topic, year=year
-            )
+            question = QUESTIONS[int(rng.integers(0, len(QUESTIONS)))].format(topic=topic, year=year)
             question = f"En {department}, {question[0].lower()}{question[1:]}"
             if pair_index % 7 == 3:
-                question = (
-                    question
-                    + " ¿Y como se ejecutara ese presupuesto en los municipios?"
-                )
+                question = question + " ¿Y como se ejecutara ese presupuesto en los municipios?"
 
             answer = answer_template.format(
                 topic=topic,
@@ -368,16 +363,10 @@ def annotate_pairs(
 
     evasion_by_annotator: dict[str, dict[str, str]] = {}
     for annotator in annotators:
-        mapping = (
-            long_df[long_df["annotator"] == annotator]
-            .set_index("pair_id")["clarity_label"]
-            .to_dict()
-        )
+        mapping = long_df[long_df["annotator"] == annotator].set_index("pair_id")["clarity_label"].to_dict()
         adjudicated[annotator] = adjudicated["pair_id"].map(mapping)
         evasion_by_annotator[annotator] = (
-            long_df[long_df["annotator"] == annotator]
-            .set_index("pair_id")["evasion_label"]
-            .to_dict()
+            long_df[long_df["annotator"] == annotator].set_index("pair_id")["evasion_label"].to_dict()
         )
     adjudicated = adjudicated.rename(
         columns={"ann1": "annotator1", "ann2": "annotator2", "ann3": "annotator3"}
@@ -387,13 +376,12 @@ def annotate_pairs(
     # tie-breaker para no dejar etiquetas vacias.
     unresolved = adjudicated["clarity_label"].fillna("") == ""
     adjudicated.loc[unresolved, "clarity_label"] = adjudicated.loc[unresolved, "annotator1"]
-    unresolved_evasion = (
-        (adjudicated["evasion_label"].fillna("") == "")
-        & (adjudicated["clarity_label"].fillna("") != "Clear Reply")
+    unresolved_evasion = (adjudicated["evasion_label"].fillna("") == "") & (
+        adjudicated["clarity_label"].fillna("") != "Clear Reply"
     )
-    adjudicated.loc[unresolved_evasion, "evasion_label"] = adjudicated.loc[
-        unresolved_evasion, "pair_id"
-    ].map(evasion_by_annotator["ann1"]).fillna("")
+    adjudicated.loc[unresolved_evasion, "evasion_label"] = (
+        adjudicated.loc[unresolved_evasion, "pair_id"].map(evasion_by_annotator["ann1"]).fillna("")
+    )
 
     adjudicated_path = out_dir / "annotations_adjudicated.csv"
     adjudicated.to_csv(adjudicated_path, index=False, encoding="utf-8")
@@ -524,6 +512,8 @@ def run_demo(
     }
 
     summary_path = out_dir / "demo_summary.json"
-    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=float), encoding="utf-8")
+    summary_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2, default=float), encoding="utf-8"
+    )
     LOGGER.info("Demo completada: %s", summary_path)
     return summary

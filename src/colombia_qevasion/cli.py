@@ -62,7 +62,11 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     df = pd.read_csv(args.inventory, dtype=str).fillna("")
     records = df.to_dict(orient="records")
     results = fetch_many(records, out_dir=args.out, limit=args.limit, dry_run=args.dry_run)
-    print(json.dumps(inventory_stats(pd.DataFrame(results)), ensure_ascii=False, indent=2, default=_json_default))
+    print(
+        json.dumps(
+            inventory_stats(pd.DataFrame(results)), ensure_ascii=False, indent=2, default=_json_default
+        )
+    )
     return 0
 
 

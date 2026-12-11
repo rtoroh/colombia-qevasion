@@ -16,8 +16,8 @@ def evaluate_predictions(
     from sklearn.metrics import (
         accuracy_score,
         confusion_matrix,
-        precision_recall_fscore_support,
         f1_score,
+        precision_recall_fscore_support,
     )
 
     y_true = [str(value) for value in y_true]
