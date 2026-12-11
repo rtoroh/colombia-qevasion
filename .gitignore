@@ -1,0 +1,53 @@
+# Entorno
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos
+.env
+.env.*
+
+# Datos: no se versionan por derechos de terceros
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/examples/*.local.csv
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.mkv
+*.webm
+*.vtt
+
+# Artefactos de modelos y reportes generados (anclados a la raiz: no ignorar
+# src/colombia_qevasion/models/)
+/models/
+/outputs/*
+!/outputs/.gitkeep
+/reports/generated/*
+!/reports/generated/.gitkeep
+*.ckpt
+*.bin
+*.safetensors
+*.pt
+
+# Exportaciones e insumos de anotacion (contienen texto de terceros)
+/annotation/results/
+/annotations/
+
+# Sistema
+Thumbs.db
+.DS_Store
+desktop.ini

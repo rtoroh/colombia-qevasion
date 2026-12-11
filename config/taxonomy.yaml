@@ -1,0 +1,97 @@
+# Taxonomia adaptada de QEvasion (Konstantinos et al., EMNLP 2024 Findings).
+# Fuente: https://github.com/konstantinosftw/Question-Evasion
+#         https://huggingface.co/datasets/ailsntua/QEvasion
+# Los textos en espanol son una adaptacion para el corpus colombiano.
+
+version: "1.0"
+
+clarity:
+  labels:
+    - Clear Reply
+    - Ambiguous
+    - Clear Non-Reply
+  descriptions:
+    Clear Reply: >-
+      La respuesta aborda directamente el nucleo de la pregunta y aporta la
+      informacion solicitada, sin ambiguedad relevante. Puede ser incompleta en
+      detalle, pero no elude el tema ni cambia de asunto.
+    Ambiguous: >-
+      La respuesta toca el tema de la pregunta pero no resuelve el nucleo:
+      ofrece generalidades, respuestas parciales, condicionales o reformula la
+      pregunta sin comprometerse con una respuesta verificable.
+    Clear Non-Reply: >-
+      La respuesta no aborda el nucleo de la pregunta: cambia de tema, evade,
+      declina responder, alega ignorancia o responde sobre algo distinto.
+
+evasion:
+  # Etiquetas de tecnica de evasion. Se anotan solo cuando clarity != Clear Reply.
+  labels:
+    - Explicit
+    - Implicit
+    - Dodging
+    - General
+    - Deflection
+    - Partial/half-answer
+    - Declining to answer
+    - Claims ignorance
+    - Clarification
+    - Contradictory
+    - Diffusion
+  descriptions:
+    Explicit: >-
+      El hablante reconoce de forma explicita que no respondera o que no puede
+      responder la pregunta.
+    Implicit: >-
+      La respuesta sugiere evasion sin declararla: cambios de foco, respuestas
+      condicionales o informacion tangencial.
+    Dodging: >-
+      Se esquiva el nucleo mediante rodeos, anecdotas o reformulaciones que no
+      contestan lo preguntado.
+    General: >-
+      Se responde con generalidades o principios abstractos aplicables a casi
+      cualquier pregunta, sin datos concretos.
+    Deflection: >-
+      Se redirige la conversacion hacia otro tema, actor o agenda.
+    Partial/half-answer: >-
+      Se responde solo una parte de la pregunta o se responde una pregunta
+      distinta relacionada.
+    Declining to answer: >-
+      Se rechaza responder de forma directa, por ejemplo remitiendo a terceros,
+      a otro momento o a un comunicado.
+    Claims ignorance: >-
+      Se afirma no saber, no recordar o no tener la informacion solicitada.
+    Clarification: >-
+      Se pide aclaracion, reformulacion o mas contexto en lugar de responder.
+    Contradictory: >-
+      La respuesta contiene afirmaciones que se contradicen entre si o con la
+      pregunta, generando ambiguedad sobre la posicion del hablante.
+    Diffusion: >-
+      La respuesta diluye la responsabilidad o la informacion entre multiples
+      actores, procesos o instancias sin fijar una respuesta.
+
+evasion_ids:
+  Explicit: EV01
+  Implicit: EV02
+  Dodging: EV03
+  General: EV04
+  Deflection: EV05
+  Partial/half-answer: EV06
+  Declining to answer: EV07
+  Claims ignorance: EV08
+  Clarification: EV09
+  Contradictory: EV10
+  Diffusion: EV11
+
+flags:
+  multiple_questions: >-
+    La intervencion del periodista contiene mas de una pregunta diferenciable.
+  affirmative_questions: >-
+    La pregunta es de tipo si/no (admite respuesta afirmativa o negativa).
+  inaudible: >-
+    Hay fragmentos relevantes inaudibles o corruptos en la transcripcion.
+
+notes:
+  - "Las etiquetas de evasion no se asignan cuando clarity_label = Clear Reply."
+  - "Contradictory y Diffusion se mantienen como clases opcionales: el codebook
+     debe confirmar si el corpus colombiano las necesita o si se colapsan."
+  - "Cualquier cambio a esta taxonomia exige versionar el archivo y re-entrenar."

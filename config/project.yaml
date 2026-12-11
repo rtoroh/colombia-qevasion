@@ -1,0 +1,81 @@
+# Configuracion central del proyecto.
+# Todas las rutas son relativas a la raiz del repositorio salvo que sean absolutas.
+
+project:
+  name: "QEvasion Colombia"
+  version: "0.1.0"
+  language: es
+  seed: 20260807
+  target_pairs: 3100
+  min_pairs: 3000
+  # Fecha de corte del corpus (posesion de Abelardo de la Espriella)
+  coverage_start: "2002-08-07"
+  coverage_end: "2026-12-11"
+
+paths:
+  data_raw: data/raw
+  data_interim: data/interim
+  data_processed: data/processed
+  examples: data/examples
+  annotation: annotation
+  reports: reports
+  docs: docs
+
+# Cuotas por presidente. El deficit de un presidente se compensa con otro,
+# nunca se inventan pares. El informe final declara la cobertura real.
+quotas:
+  Alvaro Uribe: 750
+  Juan Manuel Santos: 700
+  Ivan Duque: 650
+  Gustavo Petro: 850
+  Abelardo de la Espriella: 150
+
+presidents:
+  - name: "Alvaro Uribe"
+    display_name: "Alvaro Uribe Velez"
+    start: "2002-08-07"
+    end: "2010-08-07"
+  - name: "Juan Manuel Santos"
+    display_name: "Juan Manuel Santos Calderon"
+    start: "2010-08-07"
+    end: "2018-08-07"
+  - name: "Ivan Duque"
+    display_name: "Ivan Duque Marquez"
+    start: "2018-08-07"
+    end: "2022-08-07"
+  - name: "Gustavo Petro"
+    display_name: "Gustavo Petro Urrego"
+    start: "2022-08-07"
+    end: "2026-08-07"
+  - name: "Abelardo de la Espriella"
+    display_name: "Abelardo de la Espriella"
+    start: "2026-08-07"
+    end: "2026-12-11"
+
+segmentation:
+  min_answer_words: 8
+  min_question_words: 4
+  max_answer_words: 900
+  merge_consecutive_president_turns: true
+  drop_if_answer_is_only_thanks: true
+
+dedupe:
+  enabled: true
+  threshold: 0.92
+  analyzer: char_wb
+  ngram_min: 3
+  ngram_max: 5
+
+annotation:
+  annotators: 3
+  adjudicator: 1
+  pilot_items: 100
+  iaa_target: 0.67
+  iaa_minimum: 0.60
+  mask_president_subset: 200
+
+splits:
+  test_size: 0.2
+  group_column: source_id
+  seed: 20260807
+  leave_one_president_out: true

@@ -1,0 +1,7 @@
+source_id,president,title,date,url,source_type,venue,language,status,local_path,notes
+URIBE-0001,Alvaro Uribe,Entrevista en Pregunta Yamid sobre emergencia social en salud,2010-02-17,http://historico.presidencia.gov.co/entrevistas/entrevistas2010/yamid_20100217.html,entrevista_tv,Pregunta Yamid,es,pending,,Transcripcion oficial con turnos Pregunta/Presidente
+URIBE-INDEX,Alvaro Uribe,Indice de entrevistas del archivo presidencial 2002-2010,,http://historico.presidencia.gov.co/entrevistas/index.htm,indice,Presidencia de la Republica,es,pending,,Pagina indice para descubrir entrevistas
+URIBE-LEGADO,Alvaro Uribe,Indice de entrevistas y PDFs Primero Colombia,,https://legadouribe.com/entrevistas,indice,Legado Uribe,es,pending,,PDFs con transcripciones radiales
+PRESIDENCIA-DISCURSOS,all,Discursos oficiales de la Presidencia,,https://www.presidencia.gov.co/prensa/Paginas/discursos.aspx,indice,Presidencia de la Republica,es,pending,,Solo conservar discursos con ronda de preguntas
+SENAL-MEMORIA,all,Catalogo de archivo audiovisual,,https://catalogo.senalmemoria.co/,indice,Senal Memoria,es,pending,,Requiere busqueda manual
+PETRO-0001,Gustavo Petro,Entrevista completa con Daniel Coronell,2025-10-20,https://www.youtube.com/watch?v=D5zv92zEXwE,entrevista_tv,Reporte Coronell,es,pending,,Requiere ASR y diarizacion

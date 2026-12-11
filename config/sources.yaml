@@ -1,0 +1,82 @@
+# Inventario de portales y estrategias de descubrimiento.
+# Los portales son puntos de partida; el inventario real se construye en F1
+# y se audita en docs/04_fuentes.md.
+
+version: "1.0"
+
+portals:
+  - id: historico_uribe_entrevistas
+    president: "Alvaro Uribe"
+    kind: html_index
+    url: "http://historico.presidencia.gov.co/entrevistas/index.htm"
+    source_type: entrevista_escrita
+    parser: historico
+    notes: >-
+      Archivo oficial 2002-2010. Muchas entrevistas ya tienen turnos
+      "Pregunta" / "Presidente", lo que reduce el costo de segmentacion.
+    priority: 1
+
+  - id: legadouribe_entrevistas
+    president: "Alvaro Uribe"
+    kind: pdf_index
+    url: "https://legadouribe.com/entrevistas"
+    source_type: entrevista_radio
+    parser: pdf
+    notes: >-
+      PDFs "Primero Colombia" con transcripciones de entrevistas radiales.
+      Verificar derechos antes de redistribuir; usar solo extractos.
+    priority: 1
+
+  - id: presidencia_discursos
+    president: all
+    kind: html_index
+    url: "https://www.presidencia.gov.co/prensa/Paginas/discursos.aspx"
+    source_type: discurso_qna
+    parser: presidencia
+    notes: >-
+      Discursos oficiales. Solo se conservan los que incluyen intercambio de
+      preguntas; el resto se descarta.
+    priority: 2
+
+  - id: senal_memoria
+    president: all
+    kind: catalog
+    url: "https://catalogo.senalmemoria.co/"
+    source_type: archivo_audiovisual
+    parser: manual
+    notes: >-
+      Archivo audiovisual publico. Requiere busqueda manual y registro de
+      timestamps; util para Uribe y Santos.
+    priority: 3
+
+discovery:
+  # Plantillas de busqueda para YouTube y hemeroteca. No se ejecutan solas:
+  # alimentan el inventario manual/revisado.
+  youtube_queries:
+    - "{president} entrevista completa"
+    - "{president} rueda de prensa"
+    - "{president} debate presidencial"
+    - "{president} consejo de ministros"
+  press_queries:
+    - "{president} entrevista El Tiempo"
+    - "{president} entrevista Semana"
+    - "{president} entrevista Caracol Radio"
+    - "{president} entrevista Blu Radio"
+    - "{president} entrevista La W"
+
+presidents:
+  "Alvaro Uribe":
+    terms: ["Alvaro Uribe", "Uribe Velez", "presidente Uribe"]
+    priority_channels: ["Presidencia de la Republica", "Noticias Caracol", "RCN Radio"]
+  "Juan Manuel Santos":
+    terms: ["Juan Manuel Santos", "Santos Calderon", "presidente Santos"]
+    priority_channels: ["Juan Manuel Santos", "Presidencia de la Republica", "Noticias Caracol"]
+  "Ivan Duque":
+    terms: ["Ivan Duque", "Duque Marquez", "presidente Duque"]
+    priority_channels: ["Presidencia de la Republica", "Noticias Caracol", "Blu Radio"]
+  "Gustavo Petro":
+    terms: ["Gustavo Petro", "Petro Urrego", "presidente Petro"]
+    priority_channels: ["Presidencia de la Republica", "Casa de Narino", "Noticias Caracol"]
+  "Abelardo de la Espriella":
+    terms: ["Abelardo de la Espriella", "de la Espriella", "presidente de la Espriella"]
+    priority_channels: ["Presidencia de la Republica", "Noticias Caracol", "RCN"]

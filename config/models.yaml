@@ -1,0 +1,63 @@
+# Configuracion de baselines. Los modelos grandes son opcionales: el pipeline
+# base funciona con scikit-learn y la demo no requiere GPU.
+
+seed: 20260807
+
+text:
+  question_column: question
+  answer_column: answer
+  separator: " [SEP] "
+  max_length: 384
+
+encoders:
+  - id: beto
+    hf_name: "dccuchile/bert-base-spanish-wwm-cased"
+    batch_size: 16
+    learning_rate: 2.0e-5
+    epochs: 5
+    weight_decay: 0.01
+  - id: roberta_bne
+    hf_name: "PlanTL-GOB-ES/roberta-base-bne"
+    batch_size: 16
+    learning_rate: 2.0e-5
+    epochs: 5
+    weight_decay: 0.01
+  - id: mdeberta_v3
+    hf_name: "microsoft/mdeberta-v3-base"
+    batch_size: 8
+    learning_rate: 1.5e-5
+    epochs: 5
+    weight_decay: 0.01
+  - id: xlmr
+    hf_name: "FacebookAI/xlm-roberta-base"
+    batch_size: 16
+    learning_rate: 2.0e-5
+    epochs: 5
+    weight_decay: 0.01
+
+generative:
+  - id: llama31_8b
+    hf_name: "meta-llama/Llama-3.1-8B-Instruct"
+    method: lora
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+  - id: qwen25_7b
+    hf_name: "Qwen/Qwen2.5-7B-Instruct"
+    method: lora
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+
+zero_shot:
+  provider: openai
+  model: "gpt-4o-mini"
+  temperature: 0
+  max_output_tokens: 800
+
+evaluation:
+  primary_metric: macro_f1
+  bootstrap_samples: 1000
+  confidence: 0.95
+  report_per_class: true
+  report_confusion_matrix: true

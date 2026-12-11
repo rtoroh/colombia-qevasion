@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Si usas este corpus o pipeline, cita este repositorio."
+title: "QEvasion Colombia: corpus y baselines de evasion de preguntas presidenciales (2002-2026)"
+type: software
+authors:
+  - name: "Equipo QEvasion Colombia"
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/REEMPLAZAR/colombia-qevasion"
+keywords:
+  - question evasion
+  - political discourse
+  - Colombia
+  - Spanish NLP
+  - SemEval
+references:
+  - type: conference-paper
+    title: "\"I Never Said That\": A dataset, taxonomy and baselines on response clarity classification"
+    authors:
+      - name: "Konstantinos, Thomas"
+    year: 2024
+    booktitle: "Findings of EMNLP"

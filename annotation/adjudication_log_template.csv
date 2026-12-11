@@ -1,0 +1,2 @@
+fecha,pair_id,annotator1,annotator2,annotator3,clarity_votes,evasion_votes,decision_clarity,decision_evasion,adjudicador,motivo,codebook_version
+2026-12-11,EJEMPLO-Q001,Clear Reply,Clear Reply,Ambiguous,Clear Reply:2|Ambiguous:1,General:1,Clear Reply,,adjudicador1,Mayoria clara; el tercer anotador confundio el alcance de la cifra,1.0

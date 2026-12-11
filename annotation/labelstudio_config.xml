@@ -1,0 +1,53 @@
+<View>
+  <Header value="QEvasion Colombia — anotación de claridad y evasión"/>
+  <Style>
+    .qa-card { background: #f7f7f8; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
+    .meta { color: #555; font-size: 12px; }
+  </Style>
+
+  <View className="qa-card">
+    <Text name="meta" value="$president · $date · $source_type"/>
+    <Text name="title" value="$title"/>
+    <Text name="url" value="$url"/>
+    <Text name="question" value="$question"/>
+    <Text name="answer" value="$answer"/>
+  </View>
+
+  <Header value="1. Claridad de la respuesta"/>
+  <Choices name="clarity" toName="answer" choice="single" required="true">
+    <Choice value="Clear Reply" alias="Responde directamente"/>
+    <Choice value="Ambiguous" alias="Toca el tema pero no lo resuelve"/>
+    <Choice value="Clear Non-Reply" alias="No aborda el núcleo"/>
+  </Choices>
+
+  <Header value="2. Técnica de evasión (solo si la claridad no es Clear Reply)"/>
+  <Choices
+    name="evasion"
+    toName="answer"
+    choice="single"
+    visibleWhen="choice-selected"
+    whenTagName="clarity"
+    whenChoiceValue="Ambiguous,Clear Non-Reply">
+    <Choice value="Explicit"/>
+    <Choice value="Implicit"/>
+    <Choice value="Dodging"/>
+    <Choice value="General"/>
+    <Choice value="Deflection"/>
+    <Choice value="Partial/half-answer"/>
+    <Choice value="Declining to answer"/>
+    <Choice value="Claims ignorance"/>
+    <Choice value="Clarification"/>
+    <Choice value="Contradictory"/>
+    <Choice value="Diffusion"/>
+  </Choices>
+
+  <Header value="3. Banderas"/>
+  <Choices name="flags" toName="answer" choice="multiple">
+    <Choice value="multiple_questions" alias="La intervención contiene varias preguntas"/>
+    <Choice value="affirmative_questions" alias="La pregunta es de sí/no"/>
+    <Choice value="inaudible" alias="Hay fragmentos inaudibles"/>
+  </Choices>
+
+  <Header value="4. Notas para el adjudicador"/>
+  <TextArea name="notes" toName="answer" placeholder="Dudas, casos frontera, comentarios" maxSubmissions="1" rows="3"/>
+</View>

@@ -1,0 +1,11 @@
+# Extras para ASR, anotacion asistida y modelos
+# Instalar aparte: pip install -r requirements-ml.txt
+torch>=2.2
+transformers>=4.40
+datasets>=2.19
+accelerate>=0.30
+evaluate>=0.4
+faster-whisper>=1.0
+pyannote.audio>=3.3
+openai>=1.30
+tenacity>=8.2
