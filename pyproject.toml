@@ -72,8 +72,8 @@ all = [
 cqe = "colombia_qevasion.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/REEMPLAZAR/colombia-qevasion"
-Issues = "https://github.com/REEMPLAZAR/colombia-qevasion/issues"
+Homepage = "https://github.com/rtoroh/colombia-qevasion"
+Issues = "https://github.com/rtoroh/colombia-qevasion/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

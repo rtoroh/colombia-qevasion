@@ -165,7 +165,7 @@ Ver [`docs/07_legal_etica.md`](docs/07_legal_etica.md).
   author = {Equipo QEvasion Colombia},
   year   = {2026},
   note   = {Repositorio de investigación},
-  url    = {https://github.com/REEMPLAZAR/colombia-qevasion}
+  url    = {https://github.com/rtoroh/colombia-qevasion}
 }
 ```
 

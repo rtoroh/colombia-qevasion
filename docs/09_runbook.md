@@ -38,7 +38,7 @@ python -m colombia_qevasion.cli check
 ### Paso 0 — Preparar
 
 ```bash
-git clone <URL>
+git clone https://github.com/rtoroh/colombia-qevasion.git
 cd colombia-qevasion
 python -m venv .venv
 # Windows

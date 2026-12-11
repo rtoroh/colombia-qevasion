@@ -138,7 +138,7 @@ Cada par incluye:
   title  = {QEvasion Colombia: corpus y baselines de evasión de preguntas presidenciales (2002-2026)},
   author = {Equipo QEvasion Colombia},
   year   = {2026},
-  url    = {https://github.com/REEMPLAZAR/colombia-qevasion}
+  url    = {https://github.com/rtoroh/colombia-qevasion}
 }
 ```
 

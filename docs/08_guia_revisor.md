@@ -31,7 +31,7 @@ completa.
 ## 2. Preparación del entorno (10 min)
 
 ```bash
-git clone <URL_DEL_REPO>
+git clone https://github.com/rtoroh/colombia-qevasion.git
 cd colombia-qevasion
 python -m venv .venv
 # Windows: .venv\Scripts\activate

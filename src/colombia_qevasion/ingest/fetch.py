@@ -15,7 +15,7 @@ from .parsers import html_to_text, pdf_to_text
 
 LOGGER = get_logger(__name__)
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; QEvasionColombia/0.1; +https://github.com/REEMPLAZAR/colombia-qevasion) "
+    "Mozilla/5.0 (compatible; QEvasionColombia/0.1; +https://github.com/rtoroh/colombia-qevasion) "
     "ResearchBot"
 )
 
