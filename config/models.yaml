@@ -9,6 +9,12 @@ text:
   separator: " [SEP] "
   max_length: 384
 
+llm:
+  # Segmentacion asistida: los pares deben ser texto literal de la
+  # transcripcion (ver segment/llm.py) y las transcripciones largas se
+  # dividen en bloques de este tamano maximo (caracteres, por lineas de turno).
+  chunk_chars: 12000
+
 encoders:
   - id: beto
     hf_name: "dccuchile/bert-base-spanish-wwm-cased"

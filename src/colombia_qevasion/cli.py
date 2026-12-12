@@ -132,10 +132,18 @@ def cmd_segment(args: argparse.Namespace) -> int:
 
 
 def cmd_export(args: argparse.Namespace) -> int:
-    from .annotate.labelstudio import export_tasks
+    from .annotate.labelstudio import assign_control, export_tasks
 
     df = pd.read_csv(args.pairs, dtype=str).fillna("")
-    count = export_tasks(df.to_dict(orient="records"), args.out)
+    records = df.to_dict(orient="records")
+    control_size = args.control_size
+    if control_size is not None and control_size > 0 and args.control_out:
+        control, full = assign_control(records, control_size=control_size)
+        export_tasks(control, args.control_out, include_metadata=False)
+        count = export_tasks(full, args.out, include_metadata=True)
+        print(f"Exportadas {count} tareas completas y {len(control)} de control (cegadas)")
+        return 0
+    count = export_tasks(records, args.out, include_metadata=True)
     print(f"Exportadas {count} tareas")
     return 0
 
@@ -149,12 +157,43 @@ def cmd_import(args: argparse.Namespace) -> int:
 
 
 def cmd_adjudicate(args: argparse.Namespace) -> int:
-    from .annotate.adjudicate import adjudicate_both
+    from .annotate.adjudicate import UNRESOLVED, adjudicate_both, disagreement_queue
 
     df = pd.read_csv(args.annotations, dtype=str).fillna("")
     adjudicated = adjudicate_both(df)
     adjudicated.to_csv(args.out, index=False, encoding="utf-8")
-    print(f"Adjudicadas {len(adjudicated)} unidades en {args.out}")
+    queue = disagreement_queue(adjudicated)
+    pending = int((adjudicated == UNRESOLVED).sum(axis=1).astype(bool).sum())
+    print(f"Adjudicadas {len(adjudicated)} unidades en {args.out} (pendientes: {pending})")
+    if args.queue_out:
+        queue.to_csv(args.queue_out, index=False, encoding="utf-8")
+        print(f"Cola de desacuerdos: {len(queue)} unidades en {args.queue_out}")
+    return 0
+
+
+def cmd_export_disagreements(args: argparse.Namespace) -> int:
+    from .annotate.adjudicate import disagreement_queue
+
+    df = pd.read_csv(args.adjudicated, dtype=str).fillna("")
+    queue = disagreement_queue(df)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    queue.to_csv(out_path, index=False, encoding="utf-8")
+    print(f"Cola de desacuerdos: {len(queue)} unidades en {out_path}")
+    return 0
+
+
+def cmd_apply_adjudication(args: argparse.Namespace) -> int:
+    from .annotate.adjudicate import UNRESOLVED, apply_adjudication_log
+
+    adjudicated = pd.read_csv(args.adjudicated, dtype=str).fillna("")
+    log = pd.read_csv(args.log, dtype=str).fillna("")
+    updated, applied = apply_adjudication_log(adjudicated, log)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    updated.to_csv(out_path, index=False, encoding="utf-8")
+    pending = int((updated == UNRESOLVED).sum(axis=1).astype(bool).sum())
+    print(f"Decisiones aplicadas: {applied} | pendientes restantes: {pending} | salida: {out_path}")
     return 0
 
 
@@ -242,6 +281,7 @@ def cmd_train_sklearn(args: argparse.Namespace) -> int:
         out_dir=args.out,
         seed=args.seed,
         test_size=args.test_size,
+        allow_unresolved=args.allow_unresolved,
     )
     print(json.dumps(metrics, ensure_ascii=False, indent=2, default=_json_default))
     return 0
@@ -259,6 +299,7 @@ def cmd_train_encoder(args: argparse.Namespace) -> int:
         epochs=args.epochs,
         batch_size=args.batch_size,
         lopo=args.lopo,
+        allow_unresolved=args.allow_unresolved,
     )
     print(json.dumps(metrics, ensure_ascii=False, indent=2, default=_json_default))
     return 0
@@ -358,7 +399,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     export = sub.add_parser("export-annotation", help="Exporta tareas a Label Studio")
     export.add_argument("--pairs", required=True)
-    export.add_argument("--out", required=True)
+    export.add_argument("--out", required=True, help="JSON de tareas completas")
+    export.add_argument(
+        "--control-out",
+        default=None,
+        help="JSON de tareas de control (cegadas); requiere --control-size > 0",
+    )
+    export.add_argument(
+        "--control-size",
+        type=int,
+        default=None,
+        help="Numero de tareas cegadas (por defecto: 0, sin control)",
+    )
     export.set_defaults(func=cmd_export)
 
     import_cmd = sub.add_parser("import-annotation", help="Importa resultados de Label Studio")
@@ -366,10 +418,26 @@ def build_parser() -> argparse.ArgumentParser:
     import_cmd.add_argument("--out", required=True)
     import_cmd.set_defaults(func=cmd_import)
 
-    adjudicate = sub.add_parser("adjudicate", help="Adjudica por mayoria")
+    adjudicate = sub.add_parser("adjudicate", help="Adjudica por mayoria (empates: UNRESOLVED)")
     adjudicate.add_argument("--annotations", required=True)
     adjudicate.add_argument("--out", required=True)
+    adjudicate.add_argument("--queue-out", default=None, help="CSV con la cola de desacuerdos")
     adjudicate.set_defaults(func=cmd_adjudicate)
+
+    export_disagreements = sub.add_parser(
+        "export-disagreements", help="Exporta la cola de desacuerdos (UNRESOLVED)"
+    )
+    export_disagreements.add_argument("--adjudicated", required=True)
+    export_disagreements.add_argument("--out", required=True)
+    export_disagreements.set_defaults(func=cmd_export_disagreements)
+
+    apply_adjudication = sub.add_parser(
+        "apply-adjudication", help="Aplica el log de decisiones del adjudicador humano"
+    )
+    apply_adjudication.add_argument("--adjudicated", required=True)
+    apply_adjudication.add_argument("--log", required=True)
+    apply_adjudication.add_argument("--out", required=True)
+    apply_adjudication.set_defaults(func=cmd_apply_adjudication)
 
     iaa = sub.add_parser("iaa", help="Calcula Krippendorff alpha")
     iaa.add_argument("--annotations", required=True)
@@ -413,6 +481,11 @@ def build_parser() -> argparse.ArgumentParser:
     train_sklearn.add_argument("--out", default="outputs/sklearn")
     train_sklearn.add_argument("--seed", type=int, default=None)
     train_sklearn.add_argument("--test-size", type=float, default=None)
+    train_sklearn.add_argument(
+        "--allow-unresolved",
+        action="store_true",
+        help="Permite entrenar aunque haya filas UNRESOLVED (se excluyen del split)",
+    )
     train_sklearn.set_defaults(func=cmd_train_sklearn)
 
     train_encoder = sub.add_parser("train-encoder", help="Fine-tuning de un encoder")
@@ -424,6 +497,11 @@ def build_parser() -> argparse.ArgumentParser:
     train_encoder.add_argument("--epochs", type=int, default=None)
     train_encoder.add_argument("--batch-size", type=int, default=None)
     train_encoder.add_argument("--lopo", action="store_true")
+    train_encoder.add_argument(
+        "--allow-unresolved",
+        action="store_true",
+        help="Permite entrenar aunque haya filas UNRESOLVED (se excluyen del split)",
+    )
     train_encoder.set_defaults(func=cmd_train_encoder)
 
     zero_shot = sub.add_parser("zero-shot", help="Baseline zero-shot con LLM")

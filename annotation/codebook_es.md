@@ -1,14 +1,16 @@
 # Codebook de anotación — QEvasion Colombia
 
-**Versión:** 1.0 (borrador para piloto)
+**Versión:** 2.0 (jerárquica, alineada con QEvasion)
 **Idioma:** español colombiano
 **Unidad de análisis:** un par pregunta-respuesta (`pair_id`)
 **Anotadores:** 3 por ítem, ciegos entre sí
 **Adjudicador:** 1, resuelve desacuerdos
 
-> Este codebook es una **adaptación operativa** de la taxonomía de QEvasion
-> (Konstantinos et al., EMNLP 2024). Las definiciones se calibraron durante el
-> piloto de 100 ítems y cualquier cambio se registra en el historial de versiones.
+> Este codebook es una **adaptación operativa** de la taxonomía jerárquica de
+> QEvasion (**Thomas** et al., EMNLP Findings 2024, Tabla 4) adoptada también por
+> CLARITY-SemEval-2026 (Task 6). La técnica se anota **en todos los ítems** y
+> queda determinada por la claridad (jerarquía de dos niveles). Cualquier cambio
+> se registra en el historial de versiones.
 
 ---
 
@@ -20,10 +22,11 @@ Cada ítem contiene:
 - `answer`: la respuesta del presidente (todos sus turnos hasta la siguiente pregunta).
 - Metadatos: presidente, fecha, medio, URL, timestamps.
 
-Se anotan **dos tareas**:
+Se anotan **dos tareas obligatorias para todo ítem**:
 
-1. **Claridad** (obligatoria): ¿la respuesta contesta la pregunta?
-2. **Técnica de evasión** (condicional): solo si la claridad **no** es `Clear Reply`.
+1. **Claridad** (nivel 1): ¿la respuesta contesta la pregunta?
+2. **Técnica** (nivel 2, siempre): qué mecanismo describe la respuesta. Bajo
+   `Clear Reply` la técnica es siempre `Explicit`.
 
 Además se marcan tres banderas: pregunta múltiple, pregunta de sí/no, fragmento inaudible.
 
@@ -39,20 +42,22 @@ Además se marcan tres banderas: pregunta múltiple, pregunta de sí/no, fragmen
    puede ser `Clear Reply`; una respuesta educada puede ser `Clear Non-Reply`.
 4. **La respuesta es el turno completo del presidente**, no una frase suelta.
 5. **Si la pregunta tiene varias partes**, la respuesta debe abordar el núcleo. Si
-   responde una parte y evade otra, probablemente sea `Ambiguous` + `Partial/half-answer`.
+   responde una parte y evade otra, es `Ambivalent` + `Partial/half-answer`.
 6. **No completes información faltante.** Si el presidente dice "ya lo explicó el
    ministro", eso es evasión, no una respuesta.
-7. **Ante duda genuina entre dos etiquetas**, elige la más cercana y anota la duda en
+7. **La técnica debe ser coherente con la claridad** (ver la jerarquía en §4). Si tu
+   técnica candidata no pertenece al grupo de tu claridad, revisa la claridad.
+8. **Ante duda genuina entre dos etiquetas**, elige la más cercana y anota la duda en
    `notes` (el adjudicador la revisará). No dejes el campo vacío.
 
 ---
 
-## 3. Tarea 1 — Claridad
+## 3. Tarea 1 — Claridad (nivel 1)
 
 ### 3.1 `Clear Reply`
 
-**Definición:** la respuesta aborda el núcleo de la pregunta y ofrece la información
-solicitada, de forma directa y sin ambigüedad relevante.
+**Definición (QEvasion):** la respuesta admite **una sola interpretación**: la
+información solicitada se declara de forma explícita y en la forma esperada.
 
 **Criterios para asignarla:**
 
@@ -72,10 +77,10 @@ verificable no es `Clear Reply` si la pregunta pedía una cifra concreta.
 
 ---
 
-### 3.2 `Ambiguous`
+### 3.2 `Ambivalent`
 
-**Definición:** la respuesta toca el tema de la pregunta, pero no resuelve su núcleo.
-Ofrece generalidades, respuestas parciales, condicionales o reformulaciones.
+**Definición (QEvasion):** se ofrece una respuesta que **aparenta ser válida pero
+admite múltiples interpretaciones**: toca el tema sin resolver su núcleo.
 
 **Señales típicas:**
 
@@ -85,6 +90,7 @@ Ofrece generalidades, respuestas parciales, condicionales o reformulaciones.
 - Responde solo una parte de una pregunta con varias partes.
 - Cambia el marco ("el verdadero problema es otro") sin responder.
 - Condiciona la respuesta a algo que no ocurrió ("si el Congreso aprueba...").
+- Insinúa la respuesta sin declararla (requiere inferencia del oyente).
 
 **Ejemplo ilustrativo:**
 
@@ -92,39 +98,38 @@ Ofrece generalidades, respuestas parciales, condicionales o reformulaciones.
 > **R:** Estamos trabajando con todos los sectores y evaluando las mejores alternativas para el país.
 
 **Frontera con `Clear Non-Reply`:** si la respuesta menciona el tema pero no aporta
-ningún contenido sustantivo sobre él, es `Ambiguous`. Si ni siquiera menciona el tema
-y se va a otro asunto, es `Clear Non-Reply`.
+ningún contenido sustantivo sobre él, es `Ambivalent`. Si rehusa abiertamente
+responder o ni siquiera aborda el tema, es `Clear Non-Reply`.
 
 ---
 
 ### 3.3 `Clear Non-Reply`
 
-**Definición:** la respuesta no aborda el núcleo de la pregunta. Cambia de tema,
-declina responder, alega ignorancia o responde sobre algo distinto.
+**Definición (QEvasion):** la respuesta **no aporta la información pedida**: el
+hablante rehusa responder abierta o indirectamente, alega ignorancia o pide aclaración.
 
 **Señales típicas:**
 
-- "Prefiero hablar de...", "mejor hablemos de...".
-- "Esa pregunta la responden los técnicos".
-- "No tengo los datos", "no puedo confirmarlo".
-- Agradecimientos, arengas o mensajes de unidad sin relación con la pregunta.
-- Ataque al entrevistador o al medio en lugar de responder.
+- "Esa pregunta la responderá el ministro", "no voy a entrar en ese tema".
+- "No tengo los datos", "no puedo confirmarlo", "no sé".
+- "¿A qué se refiere exactamente...?" sin responder nada.
+- Agradecimientos o arengas que reemplazan por completo la respuesta.
 
 **Ejemplo ilustrativo:**
 
 > **P:** ¿Quién es el responsable de la infraestructura vial?
-> **R:** Prefiero hablar de la visión de país y del trabajo conjunto por las regiones.
+> **R:** No tengo ese dato a la mano; no podría confirmarlo hoy.
 
 ---
 
 ### 3.4 Árbol de decisión — Claridad
 
 ```
-¿La respuesta aborda el núcleo de la pregunta?
-├── Sí, de forma directa y con información sustantiva .......... Clear Reply
+¿La respuesta admite una sola interpretación y declara la información pedida?
+├── Sí .......................................................... Clear Reply
 └── No
-    ├── ¿Menciona el tema pero no lo resuelve? ................. Ambiguous
-    └── ¿No aborda el tema / cambia de asunto / declina? ....... Clear Non-Reply
+    ├── ¿Aparenta respuesta válida pero admite varias? .......... Ambivalent
+    └── ¿Rehusa responder / alega ignorancia / pide aclaración? . Clear Non-Reply
 ```
 
 Preguntas de control:
@@ -135,89 +140,87 @@ Preguntas de control:
 
 ---
 
-## 4. Tarea 2 — Técnica de evasión
+## 4. Tarea 2 — Técnica (nivel 2, obligatoria en todos los ítems)
 
-Se anota **solo si** `clarity_label` es `Ambiguous` o `Clear Non-Reply`.
-Elige **una** técnica dominante. Si hay varias, la que mejor describa el mecanismo
-principal de la evasión.
+Elige **una** técnica dominante, **coherente con la claridad asignada**:
 
-### 4.1 `Explicit`
+| Claridad | Técnicas válidas |
+|---|---|
+| `Clear Reply` | `Explicit` |
+| `Ambivalent` | `Implicit`, `Dodging`, `General`, `Deflection`, `Partial/half-answer` |
+| `Clear Non-Reply` | `Declining to answer`, `Claims ignorance`, `Clarification` |
 
-El hablante **reconoce explícitamente** que no responderá y suele dar una razón
-(fuera de su competencia, información reservada, proceso judicial, etc.).
+### 4.1 `Explicit` — bajo `Clear Reply`
 
-> "No voy a entrar en ese debate porque hay un proceso en curso."
+**Definición (QEvasion):** la información solicitada se declara de forma clara y
+directa, en la forma esperada por la pregunta.
 
-### 4.2 `Implicit`
+> **P:** ¿Cuál es la inversión prevista para salud en 2024?
+> **R:** Cuatro billones de pesos.
 
-La evasión no se declara: se sugiere mediante cambios de foco, condicionales o
-información tangencial.
+### 4.2 `Implicit` — bajo `Ambivalent`
 
-> "Ese es un tema complejo; lo importante es que vamos por buen camino."
+La información se insinúa pero no se declara: obtener la respuesta requiere un paso
+de inferencia del oyente.
 
-### 4.3 `Dodging`
+> **P:** ¿Va a aumentar el presupuesto de seguridad?
+> **R:** Con lo que se recupere de la corrupción sobraría plata para todo.
 
-Se esquiva el núcleo con rodeos, anécdotas, digresiones o reformulaciones que no
-contestan lo preguntado.
+### 4.3 `Dodging` — bajo `Ambivalent`
 
-> "Permítame contarle una anécdota de mi visita al municipio..."
+Se ignora la pregunta por completo: no se reconoce y se pasa a otro asunto.
 
-### 4.4 `General`
+> **P:** ¿Qué opina de la crisis en la cárcel de Modelo?
+> **R:** Permítame contarle una anécdota de mi visita al municipio.
 
-Se responde con generalidades o principios abstractos aplicables a casi cualquier
-pregunta, sin datos ni compromisos concretos.
+### 4.4 `General` — bajo `Ambivalent`
 
-> "Estamos comprometidos con la transparencia y con el bienestar de todos."
+La información dada es demasiado general o carece de la especificidad pedida.
 
-### 4.5 `Deflection`
+> **P:** ¿Cuántas viviendas se construirán este año?
+> **R:** Las necesarias para dignificar a las familias colombianas.
 
-Se redirige la conversación hacia otro tema, actor o agenda.
+### 4.5 `Deflection` — bajo `Ambivalent`
 
-> "Hoy quiero hablar de las oportunidades para los jóvenes."
+Se inicia sobre el tema de la pregunta pero se desvía el foco hacia un punto
+distinto del preguntado.
 
-### 4.6 `Partial/half-answer`
+> **P:** ¿Por qué aumentaron los homicidios en el Caribe?
+> **R:** El Caribe ha recibido una inversión histórica en turismo.
 
-Se responde solo una parte de la pregunta, o se responde una pregunta distinta
-relacionada.
+### 4.6 `Partial/half-answer` — bajo `Ambivalent`
+
+Se ofrece solo una parte de la información solicitada. (En SemEval-2026 la clase
+se abrevia como `Partial`.)
 
 > **P:** ¿Cuánto se invertirá y en qué municipios?
 > **R:** Vamos a invertir en los municipios más pobres. (No dice cuánto.)
 
-### 4.7 `Declining to answer`
+### 4.7 `Declining to answer` — bajo `Clear Non-Reply`
 
-Se rechaza responder de forma directa, remitiendo a terceros, a otro momento o a un
-comunicado, sin dar una razón sustantiva.
+Se reconoce la pregunta y se rehusa responder, directa o indirectamente, en ese
+momento.
 
-> "Esa pregunta la responderá el ministro en su momento."
+> **P:** ¿Discutirá la reforma política con el Congreso?
+> **R:** No voy a profetizar lo que va a pasar en el Congreso.
 
-### 4.8 `Claims ignorance`
+### 4.8 `Claims ignorance` — bajo `Clear Non-Reply`
 
-Se afirma no saber, no recordar o no tener la información.
+El hablante afirma no saber, no recordar o no disponer de la información solicitada.
 
-> "No tengo esa cifra a la mano; no podría confirmarla."
+> **P:** ¿Cuál es la cifra exacta del déficit?
+> **R:** No tengo esa cifra a la mano; no podría confirmarla.
 
-### 4.9 `Clarification`
+### 4.9 `Clarification` — bajo `Clear Non-Reply`
 
-Se pide aclaración, reformulación o más contexto en lugar de responder.
+No se aporta la información y se pide aclaración o reformulación de la pregunta.
 
-> "¿A qué se refiere exactamente cuando dice 'ajuste'?"
+> **P:** ¿Va a subir los impuestos?
+> **R:** ¿A qué se refiere exactamente cuando dice "subir"?
 
-### 4.10 `Contradictory` (opcional)
-
-La respuesta contiene afirmaciones que se contradicen entre sí o con la pregunta,
-dejando ambigua la posición del hablante.
-
-> "Nunca hemos dicho que se vaya a cerrar; pero sí vamos a reorganizar la entidad."
-
-### 4.11 `Diffusion` (opcional)
-
-La respuesta diluye la responsabilidad o la información entre múltiples actores,
-procesos o instancias, sin fijar una respuesta.
-
-> "Eso depende de los ministerios, las gobernaciones, los alcaldes y las comunidades."
-
-> **Nota:** `Contradictory` y `Diffusion` se mantienen como clases opcionales. El
-> piloto decidirá si se conservan o se colapsan en `Ambiguous`/`General`.
+> **Nota:** `Contradictory` y `Diffusion` **no** forman parte del núcleo de 9
+> clases. Quedan en la sección `extended` de `config/taxonomy.yaml` como
+> extensión exploratoria, desactivada para el piloto.
 
 ---
 
@@ -237,37 +240,38 @@ procesos o instancias, sin fijar una respuesta.
 
 Si la primera parte responde el núcleo y luego cambia de tema, suele ser `Clear Reply`
 (la evasión posterior no borra la respuesta). Si la primera parte es solo un
-reconocimiento y el núcleo queda sin responder, es `Ambiguous`.
+reconocimiento y el núcleo queda sin responder, es `Ambivalent`.
 
 ### 6.2 Pregunta con varias partes
 
 Se evalúa el **núcleo**. Si hay dos preguntas independientes y solo se responde una,
-`Ambiguous` + `Partial/half-answer`. Si se responden ambas, `Clear Reply`.
+`Ambivalent` + `Partial/half-answer`. Si se responden ambas, `Clear Reply` + `Explicit`.
 
 ### 6.3 Respuesta "sí, pero..."
 
-Un "sí" seguido de condiciones que vacían el compromiso es `Ambiguous`. Un "sí" claro
-seguido de contexto es `Clear Reply`.
+Un "sí" seguido de condiciones que vacían el compromiso es `Ambivalent`. Un "sí" claro
+seguido de contexto es `Clear Reply` + `Explicit`.
 
 ### 6.4 Ataque al medio o al entrevistador
 
-No es una respuesta. Si sustituye la respuesta, es `Clear Non-Reply` + `Deflection`
-(o `Explicit` si reconoce que no responderá).
+No es una respuesta. Si el ataque **reemplaza** la respuesta sin declarar que no
+responderá, es `Ambivalent` + `Dodging` (ignora la pregunta y pasa a otro asunto).
+Si además **declara** que no responderá, es `Clear Non-Reply` + `Declining to answer`.
 
 ### 6.5 Respuesta sobre el proceso, no sobre el fondo
 
 "Ya está en trámite", "el decreto se firmó" puede ser `Clear Reply` si la pregunta era
 sobre el estado del trámite. Si la pregunta pedía contenido y solo se responde con el
-procedimiento, es `Ambiguous`.
+procedimiento, es `Ambivalent`.
 
 ### 6.6 Pregunta capciosa o presupuesta
 
-Si el presidente rechaza la premisa y explica por qué, es `Clear Reply` (responde a la
-pregunta de fondo). Si solo rechaza sin explicar, `Ambiguous`.
+Si el presidente rechaza la premisa y explica por qué, es `Clear Reply` + `Explicit`
+(responde a la pregunta de fondo). Si solo rechaza sin explicar, `Ambivalent`.
 
 ### 6.7 Transcripción defectuosa
 
-Si el fragmento clave es inaudible, marca `inaudible` y anota `Ambiguous` con nota.
+Si el fragmento clave es inaudible, marca `inaudible` y anota `Ambivalent` con nota.
 No adivines el contenido.
 
 ---
@@ -276,12 +280,14 @@ No adivines el contenido.
 
 1. Lee la pregunta y la respuesta completas.
 2. Asigna `clarity` (obligatorio).
-3. Si `clarity != Clear Reply`, asigna `evasion` (obligatorio).
-4. Marca las banderas que apliquen.
-5. Si tienes una duda, escríbela en el campo `notes` del ítem.
-6. No consultes a otros anotadores durante la tarea.
-7. No busques la entrevista original: anota solo con el texto provisto.
-8. Tiempo objetivo: 45–75 segundos por ítem.
+3. Asigna `evasion` (obligatorio en **todos** los ítems; bajo `Clear Reply` es
+   siempre `Explicit`).
+4. Verifica la coherencia claridad ↔ técnica con la tabla de §4.
+5. Marca las banderas que apliquen.
+6. Si tienes una duda, escríbela en el campo `notes` del ítem.
+7. No consultes a otros anotadores durante la tarea.
+8. No busques la entrevista original: anota solo con el texto provisto.
+9. Tiempo objetivo: 45–75 segundos por ítem.
 
 ---
 
@@ -297,24 +303,19 @@ No adivines el contenido.
 
 ---
 
-## 9. Resumen de etiquetas
+## 9. Resumen de etiquetas (jerarquía)
 
-| Tarea | Etiqueta | Cuándo |
+| Claridad | Técnica | Cuándo |
 |---|---|---|
-| Claridad | `Clear Reply` | Responde el núcleo con información sustantiva |
-| Claridad | `Ambiguous` | Toca el tema pero no lo resuelve |
-| Claridad | `Clear Non-Reply` | No aborda el núcleo o cambia de tema |
-| Evasión | `Explicit` | Reconoce que no responderá y explica |
-| Evasión | `Implicit` | Evade sin declararlo |
-| Evasión | `Dodging` | Rodeos, anécdotas, digresiones |
-| Evasión | `General` | Generalidades y principios abstractos |
-| Evasión | `Deflection` | Redirige a otro tema o actor |
-| Evasión | `Partial/half-answer` | Responde solo una parte |
-| Evasión | `Declining to answer` | Rechaza o remite a terceros |
-| Evasión | `Claims ignorance` | Alega no saber o no tener el dato |
-| Evasión | `Clarification` | Pide aclaración en lugar de responder |
-| Evasión | `Contradictory` | Se contradice y deja la posición ambigua |
-| Evasión | `Diffusion` | Diluye responsabilidad entre actores |
+| `Clear Reply` | `Explicit` | La información pedida se declara directa y en la forma esperada |
+| `Ambivalent` | `Implicit` | Se insinúa; requiere inferencia |
+| `Ambivalent` | `Dodging` | Ignora la pregunta y pasa a otro asunto |
+| `Ambivalent` | `General` | Demasiado general para lo pedido |
+| `Ambivalent` | `Deflection` | Inicia en el tema y desvía el foco |
+| `Ambivalent` | `Partial/half-answer` | Responde solo una parte |
+| `Clear Non-Reply` | `Declining to answer` | Rehusa responder, directa o indirectamente |
+| `Clear Non-Reply` | `Claims ignorance` | Alega no saber o no tener el dato |
+| `Clear Non-Reply` | `Clarification` | Pide aclaración en lugar de responder |
 
 ---
 
@@ -323,3 +324,4 @@ No adivines el contenido.
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0 | 2026-12-11 | Borrador inicial para piloto |
+| 2.0 | 2026-12-11 | Jerarquía QEvasion de dos niveles (Thomas et al. 2024): técnica obligatoria en todos los ítems; `Explicit` bajo `Clear Reply`; `Ambiguous` renombrado a `Ambivalent`; descripciones corregidas contra la Tabla 4 del paper; `Contradictory`/`Diffusion` fuera del núcleo (sección `extended`). Ver ADR D-021. |

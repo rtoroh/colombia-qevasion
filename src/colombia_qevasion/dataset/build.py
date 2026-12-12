@@ -24,6 +24,11 @@ PAIR_COLUMNS = [
     "date",
     "url",
     "source_type",
+    "medio",
+    "entrevistador",
+    "formato",
+    "tema",
+    "tono_pregunta",
     "question_order",
     "question",
     "answer",
@@ -110,7 +115,19 @@ def build_dataset(
         if column not in df.columns:
             df[column] = ""
 
-    for column in ("question", "answer", "title", "president", "source_id", "url"):
+    for column in (
+        "question",
+        "answer",
+        "title",
+        "president",
+        "source_id",
+        "url",
+        "medio",
+        "entrevistador",
+        "formato",
+        "tema",
+        "tono_pregunta",
+    ):
         df[column] = df[column].map(lambda value: normalize_text(str(value)))
 
     df = df[(df["question"].str.len() > 0) & (df["answer"].str.len() > 0)].copy()

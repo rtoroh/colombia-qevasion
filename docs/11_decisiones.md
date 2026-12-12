@@ -106,7 +106,8 @@ pares QA del corpus principal.
 
 ## D-009 — Triple anotación ciega
 
-**Contexto:** la tarea es subjetiva en la frontera `Ambiguous` / `Clear Non-Reply`.
+**Contexto:** la tarea es subjetiva en la frontera `Ambiguous` / `Clear Non-Reply`
+(hoy `Ambivalent` / `Clear Non-Reply`, ver D-021).
 
 **Decisión:** 3 anotadores independientes por ítem, sin ver etiquetas ajenas.
 
@@ -234,6 +235,40 @@ Label Studio.
 **Decisión:** la cobertura real se reporta; el déficit se compensa y se declara.
 
 **Consecuencias:** corpus más pequeño pero honesto; el informe explica la brecha.
+
+---
+
+## D-021 — Taxonomía jerárquica v2.0 alineada con QEvasion
+
+**Contexto:** la taxonomía v1.0 describía `Explicit` como rechazo a responder
+(que en realidad es `Declining to answer`), marcaba la técnica como condicional,
+usaba `Ambiguous` en lugar de `Ambivalent` y mantenía `Contradictory` y
+`Diffusion` en el núcleo. La revisión previa al piloto pidió alineación exacta
+con Thomas et al. (EMNLP Findings 2024, Tabla 4), el dataset
+`ailsntua/QEvasion` y CLARITY-SemEval-2026 Task 6.
+
+**Decisión:** adoptar la jerarquía de dos niveles con técnica **obligatoria en
+todos los ítems**: `Explicit` bajo `Clear Reply`; `Implicit`, `Dodging`,
+`General`, `Deflection` y `Partial/half-answer` bajo `Ambivalent`;
+`Declining to answer`, `Claims ignorance` y `Clarification` bajo
+`Clear Non-Reply`. Renombrar `Ambiguous` → `Ambivalent` (rename duro, sin
+alias). `Contradictory` y `Diffusion` salen del núcleo a una sección
+`extended` desactivada. El mapeo técnica→claridad se valida en `schema.py`
+(validador de modelo) y `dataset/validate.py` (error de dataset); bajo
+`Clear Reply` la adjudicación fija la técnica en `Explicit`.
+
+**Consecuencias:** el dataset es directamente comparable con QEvasion y
+SemEval-2026; la regla de consistencia se invierte (antes se vaciaba la técnica
+bajo `Clear Reply`, ahora siempre es `Explicit`); los CSV antiguos con
+`Ambiguous` quedan invalidados por diseño (no hay corpus real anotado todavía;
+solo la demo sintética, que se regenera).
+
+**Alternativas consideradas:** (a) alias de entrada `Ambiguous`→`Ambivalent`
+(descartado: invita a inconsistencia silenciosa); (b) eliminar
+`Contradictory`/`Diffusion` por completo (descartado: conservan trabajo de
+definición útil como extensión exploratoria).
+
+**Fecha:** 2026-12-11
 
 ---
 

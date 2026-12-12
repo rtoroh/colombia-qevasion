@@ -9,8 +9,8 @@ Pipeline reproducible para construir, anotar y evaluar un corpus de **evasión d
 
 El proyecto adapta la tarea y la taxonomía de [QEvasion / CLARITY-SemEval-2026](https://github.com/konstantinosftw/Question-Evasion) al español colombiano:
 
-- **Tarea 1 — Claridad:** `Clear Reply`, `Ambiguous`, `Clear Non-Reply`.
-- **Tarea 2 — Técnica de evasión:** 9 clases del paper (+ `Contradictory` y `Diffusion` como clases opcionales).
+- **Tarea 1 — Claridad:** `Clear Reply`, `Ambivalent`, `Clear Non-Reply`.
+- **Tarea 2 — Técnica (obligatoria en todos los ítems):** 9 clases jerárquicas del paper (`Explicit` bajo `Clear Reply`; ver [`config/taxonomy.yaml`](config/taxonomy.yaml) y ADR D-021).
 
 > **Estado:** el repositorio contiene el pipeline completo y una **demo sintética validada**. La recolección del corpus real de 3.100 pares es la siguiente fase (ver [`docs/12_plan_trabajo.md`](docs/12_plan_trabajo.md)). La demo no contiene citas reales: usa plantillas marcadas como sintéticas.
 
@@ -42,7 +42,7 @@ data/processed/demo/
 Verificación rápida:
 
 ```bash
-python -m pytest -q          # 89 tests
+python -m pytest -q          # 124 tests
 python -m pytest -q --cov    # con cobertura (umbral minimo: 55%)
 python -m colombia_qevasion.cli check
 ```
@@ -105,7 +105,7 @@ colombia-qevasion/
 ├── docs/                    # metodología, pipeline, revisión, ética
 ├── reports/                 # plantillas de informe y dataset card
 ├── scripts/                 # utilidades (check_environment)
-└── tests/                   # 89 pruebas unitarias (CI: Ubuntu + Windows, Python 3.10/3.12)
+└── tests/                   # 124 pruebas unitarias (CI: Ubuntu + Windows, Python 3.10/3.12)
 ```
 
 ---
@@ -186,7 +186,7 @@ Citación de la tarea original:
 ```bibtex
 @inproceedings{konstantinos2024never,
   title     = {"I Never Said That": A dataset, taxonomy and baselines on response clarity classification},
-  author    = {Konstantinos, Thomas and others},
+  author    = {Thomas, Konstantinos and others},
   booktitle = {Findings of EMNLP},
   year      = {2024}
 }

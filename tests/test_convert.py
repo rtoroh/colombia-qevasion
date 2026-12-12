@@ -14,7 +14,7 @@ def _dataset():
             "source_type": ["entrevista_tv"] * 3,
             "question": ["¿P1?", "¿P2?", "¿P3?"],
             "answer": ["R1 con suficientes palabras.", "R2 con suficientes palabras.", "R3."],
-            "clarity_label": ["Clear Reply", "Ambiguous", ""],
+            "clarity_label": ["Clear Reply", "Ambivalent", ""],
             "evasion_label": ["", "Dodging", "General"],
         }
     )
@@ -23,7 +23,7 @@ def _dataset():
 def test_clarity_filters_empty_labels():
     out = to_qevasion(_dataset(), task="clarity")
     assert len(out) == 2  # P3 no tiene etiqueta de claridad
-    assert out["label"].tolist() == ["Clear Reply", "Ambiguous"]
+    assert out["label"].tolist() == ["Clear Reply", "Ambivalent"]
 
 
 def test_evasion_task_uses_evasion_column():

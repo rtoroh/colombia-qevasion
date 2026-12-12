@@ -7,7 +7,7 @@ antes de anotar los 3.100 pares.
 
 - **100 ítems** seleccionados al azar con estratificación por:
   - presidente (20 por presidente, ajustando si De la Espriella tiene menos),
-  - claridad (aproximadamente 40 Clear Reply, 30 Ambiguous, 30 Clear Non-Reply),
+  - claridad (aproximadamente 40 Clear Reply, 30 Ambivalent, 30 Clear Non-Reply),
   - tipo de fuente (texto oficial, TV, radio, rueda de prensa).
 - Los ítems del piloto **no se reutilizan** en la anotación final sin re-anotación.
 

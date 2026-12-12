@@ -64,28 +64,53 @@ def validate_dataset(
 
     clarity_valid = set(config.clarity_labels())
     evasion_valid = set(config.evasion_labels())
+    pending_clarity = 0
+    pending_evasion = 0
     if "clarity_label" in df.columns:
         labels = df["clarity_label"].fillna("").astype(str)
-        invalid = sorted(set(labels[labels != ""]) - clarity_valid)
+        pending_clarity = int((labels == "UNRESOLVED").sum())
+        invalid = sorted(set(labels[labels != ""]) - clarity_valid - {"UNRESOLVED"})
         if invalid:
             report.errors.append(f"Etiquetas de claridad invalidas: {invalid}")
 
     if "evasion_label" in df.columns:
         labels = df["evasion_label"].fillna("").astype(str)
-        invalid = sorted(set(labels[labels != ""]) - evasion_valid)
+        pending_evasion = int((labels == "UNRESOLVED").sum())
+        invalid = sorted(set(labels[labels != ""]) - evasion_valid - {"UNRESOLVED"})
         if invalid:
             report.errors.append(f"Etiquetas de evasion invalidas: {invalid}")
 
         if "clarity_label" in df.columns:
-            inconsistent = df[
-                (df["clarity_label"].fillna("") == "Clear Reply") & (df["evasion_label"].fillna("") != "")
-            ]
-            if len(inconsistent):
-                report.warnings.append(
-                    f"{len(inconsistent)} pares con clarity='Clear Reply' y evasion no vacia."
+            mapping = config.evasion_map()
+            clarity_col = df["clarity_label"].fillna("").astype(str)
+            evasion_col = labels
+            without_clarity = int(
+                ((evasion_col != "") & (evasion_col != "UNRESOLVED") & (clarity_col == "")).sum()
+            )
+            if without_clarity:
+                report.errors.append(f"{without_clarity} pares con tecnica de evasion pero sin claridad.")
+            mismatches: list[str] = []
+            for pair_id, clarity_value, evasion_value in zip(
+                df["pair_id"].astype(str), clarity_col, evasion_col
+            ):
+                if evasion_value in ("", "UNRESOLVED") or clarity_value in ("", "UNRESOLVED"):
+                    continue
+                if mapping.get(evasion_value) != clarity_value:
+                    mismatches.append(pair_id)
+            if mismatches:
+                report.errors.append(
+                    f"Mapeo tecnica->claridad invalido en {len(mismatches)} pares "
+                    f"(ej.: {mismatches[:5]}). Jerarquia esperada: {mapping}"
                 )
     else:
         report.warnings.append("No hay columna evasion_label.")
+
+    pending_total = pending_clarity + pending_evasion
+    if pending_total:
+        report.warnings.append(
+            f"{pending_total} etiquetas sin adjudicar (UNRESOLVED): no se usan para entrenar "
+            "salvo con --allow-unresolved."
+        )
 
     duplicated_text = df["question"].map(lambda value: normalize_text(str(value)).lower())
     n_text_dupes = int(duplicated_text.duplicated().sum())

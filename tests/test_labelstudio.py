@@ -46,7 +46,7 @@ EXPORT_PAYLOAD = [
                 "was_cancelled": True,  # cancelada: debe ignorarse
                 "completed_at": "2026-01-01T11:00:00",
                 "result": [
-                    {"from_name": "clarity", "value": {"choices": ["Ambiguous"]}},
+                    {"from_name": "clarity", "value": {"choices": ["Ambivalent"]}},
                 ],
             },
         ],
@@ -118,6 +118,72 @@ def test_import_missing_pair_id(tmp_path):
     payload = [{"data": {}, "annotations": EXPORT_PAYLOAD[0]["annotations"]}]
     df = import_results(_write(tmp_path, payload), tmp_path / "long.csv")
     assert df["pair_id"].isna().all()
+
+
+def test_export_blind_tasks_omit_identifying_metadata(tmp_path):
+    out = tmp_path / "control.json"
+    count = export_tasks(RECORDS, out, include_metadata=False)
+    assert count == 2
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    for task in payload:
+        assert set(task["data"]) == {"pair_id", "question", "answer"}
+
+
+def test_export_full_tasks_keep_metadata(tmp_path):
+    out = tmp_path / "full.json"
+    export_tasks(RECORDS, out, include_metadata=True)
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert "president" in payload[0]["data"]
+
+
+def test_assign_control_deterministic_and_disjoint():
+    from colombia_qevasion.annotate.labelstudio import assign_control
+
+    records = [{"pair_id": f"P{i}"} for i in range(10)]
+    control_a, full_a = assign_control(records, control_size=3, seed=11)
+    control_b, _ = assign_control(records, control_size=3, seed=11)
+    assert [r["pair_id"] for r in control_a] == [r["pair_id"] for r in control_b]
+    assert len(control_a) == 3
+    assert len(full_a) == 7
+    control_ids = {r["pair_id"] for r in control_a}
+    full_ids = {r["pair_id"] for r in full_a}
+    assert control_ids.isdisjoint(full_ids)
+    assert control_ids | full_ids == {f"P{i}" for i in range(10)}
+
+
+def test_assign_control_zero_size_returns_all_full():
+    from colombia_qevasion.annotate.labelstudio import assign_control
+
+    records = [{"pair_id": "P1"}, {"pair_id": "P2"}]
+    control, full = assign_control(records, control_size=0, seed=1)
+    assert control == []
+    assert len(full) == 2
+
+
+def test_import_results_captures_notes(tmp_path):
+    payload = [
+        {
+            "data": {"pair_id": "S1-Q001"},
+            "annotations": [
+                {
+                    "completed_by": "ann1",
+                    "was_cancelled": False,
+                    "result": [
+                        {"from_name": "clarity", "value": {"choices": ["Ambivalent"]}},
+                        {"from_name": "evasion", "value": {"choices": ["General"]}},
+                        {
+                            "from_name": "notes",
+                            "type": "textarea",
+                            "value": {"text": ["Caso frontera: la cifra no corresponde"]},
+                        },
+                    ],
+                }
+            ],
+        }
+    ]
+    df = import_results(_write(tmp_path, payload), tmp_path / "long.csv")
+    assert df.iloc[0]["notes"] == "Caso frontera: la cifra no corresponde"
+    assert "notes" in pd.read_csv(tmp_path / "long.csv", dtype=str).columns
 
 
 def _write(tmp_path, payload):

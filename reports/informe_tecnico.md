@@ -26,7 +26,7 @@ para claridad y **α = {{ALPHA_EVASION}}** para evasión. El mejor baseline obtu
 ## 1. Motivación
 
 La evasión de preguntas es un fenómeno discursivo central en la comunicación
-política. QEvasion (Konstantinos et al., 2024) introdujo una taxonomía y un corpus
+política. QEvasion (Thomas et al., 2024) introdujo una taxonomía y un corpus
 en inglés. Este trabajo adapta la tarea al español colombiano y cubre cinco
 presidencias con contextos políticos distintos.
 
@@ -63,7 +63,7 @@ responden preguntas de terceros y qué técnicas de evasión emplean?
 | Claridad | n | % |
 |---|---:|---:|
 | Clear Reply | {{CR}} | {{CR_PCT}} |
-| Ambiguous | {{AM}} | {{AM_PCT}} |
+| Ambivalent | {{AM}} | {{AM_PCT}} |
 | Clear Non-Reply | {{CNR}} | {{CNR_PCT}} |
 
 | Evasión | n |
@@ -77,8 +77,6 @@ responden preguntas de terceros y qué técnicas de evasión emplean?
 | Declining to answer | {{DECLINING}} |
 | Claims ignorance | {{IGNORANCE}} |
 | Clarification | {{CLARIFICATION}} |
-| Contradictory | {{CONTRADICTORY}} |
-| Diffusion | {{DIFFUSION}} |
 
 ---
 
@@ -210,7 +208,7 @@ Las diferencias de idioma, dominio y muestreo impiden una comparación directa.
 
 1. Sesgo de disponibilidad y cobertura desigual.
 2. Errores de ASR en material audiovisual.
-3. Subjetividad en la frontera `Ambiguous` / `Clear Non-Reply`.
+3. Subjetividad en la frontera `Ambivalent` / `Clear Non-Reply`.
 4. Pérdida de contexto no verbal.
 5. Muestra pequeña de De la Espriella.
 6. Restricciones de licencia sobre el texto original.
@@ -243,7 +241,7 @@ QEvasion.
 
 ## 12. Referencias
 
-1. Konstantinos et al. (2024). *"I Never Said That": A dataset, taxonomy and
+1. Thomas et al. (2024). *"I Never Said That": A dataset, taxonomy and
    baselines on response clarity classification.* Findings of EMNLP.
 2. Krippendorff, K. (2011). *Computing Krippendorff's alpha-reliability.*
 3. Devlin et al. (2019). BERT.
