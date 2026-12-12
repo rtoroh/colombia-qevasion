@@ -8,6 +8,7 @@ como respuesta. Esto replica la unidad de analisis de QEvasion.
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any, Iterable
 
 from .. import config
@@ -145,19 +146,31 @@ def _truncate_words(text: str, limit: int) -> tuple[str, bool]:
     return " ".join(words[:limit]), True
 
 
+def _pair_id(source_id: str, question: str, question_index: int) -> str:
+    """ID estable derivado del contenido: hash de fuente + posicion + pregunta.
+
+    La posicion cuenta **todas** las preguntas detectadas (antes de filtrar por
+    longitud de respuesta), de modo que cambiar umbrales de filtrado nunca
+    renumera pares ya anotados: los sobrevivientes conservan su ID.
+    """
+    payload = f"{source_id}|{question_index}|{question}".encode("utf-8")
+    digest = hashlib.sha1(payload).hexdigest()[:12]
+    return f"{source_id}-Q{digest}"
+
+
 def _build_pair(
     question: str,
     answer: str,
-    order: int,
+    question_index: int,
     source_id: str,
     start_ts: float | None,
     end_ts: float | None,
     truncated: bool,
 ) -> dict[str, Any]:
     return {
-        "pair_id": f"{source_id}-Q{order:03d}",
+        "pair_id": _pair_id(source_id, question, question_index),
         "source_id": source_id,
-        "question_order": order,
+        "question_order": question_index,
         "question": question,
         "answer": answer,
         "start_ts": start_ts,
@@ -211,6 +224,7 @@ def segment_turns(
 
     pairs: list[dict[str, Any]] = []
     question: str | None = None
+    question_index = 0  # posicion entre TODAS las preguntas detectadas
     question_start: float | None = None
     answer_parts: list[str] = []
     answer_end: float | None = None
@@ -223,12 +237,11 @@ def segment_turns(
         answer = normalize_text(" ".join(answer_parts))
         if len(answer.split()) >= min_answer:
             answer, truncated = _truncate_words(answer, max_answer)
-            order = len(pairs) + 1
             pairs.append(
                 _build_pair(
                     question=question,
                     answer=answer,
-                    order=order,
+                    question_index=question_index,
                     source_id=source_id,
                     start_ts=question_start,
                     end_ts=answer_end,
@@ -251,6 +264,7 @@ def segment_turns(
 
         if is_journalist_question:
             flush()
+            question_index += 1
             question = text
             question_start = turn.start
             answer_parts = []
