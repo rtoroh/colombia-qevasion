@@ -78,8 +78,13 @@ def run_baseline(
     seed: int | None = None,
     test_size: float | None = None,
     name: str = "tfidf_logreg",
+    allow_unresolved: bool = False,
 ) -> dict[str, Any]:
-    """Entrena, evalua y (opcionalmente) guarda artefactos del baseline."""
+    """Entrena, evalua y (opcionalmente) guarda artefactos del baseline.
+
+    Con ``allow_unresolved=False`` (por defecto) bloquea el entrenamiento si el
+    dataset contiene filas sin adjudicar (``UNRESOLVED``).
+    """
     settings = config.project().get("splits", {})
     seed = int(seed if seed is not None else settings.get("seed", config.seed()))
     separator = str(config.models_config().get("text", {}).get("separator", " [SEP] "))
@@ -88,7 +93,14 @@ def run_baseline(
     if label_col not in df.columns:
         raise ValueError(f"El dataset no tiene la columna {label_col}.")
 
-    data = df[df[label_col].fillna("").astype(str).str.len() > 0].copy()
+    unresolved = df[label_col].fillna("").astype(str) == "UNRESOLVED"
+    if unresolved.any() and not allow_unresolved:
+        raise ValueError(
+            f"El dataset tiene {int(unresolved.sum())} filas sin adjudicar (UNRESOLVED) "
+            f"para {task}. Resuélvelas con apply-adjudication o usa --allow-unresolved."
+        )
+
+    data = df[(~unresolved) & (df[label_col].fillna("").astype(str).str.len() > 0)].copy()
     data = data[data["question"].fillna("").astype(str).str.len() > 0]
     data = data[data["answer"].fillna("").astype(str).str.len() > 0]
     if len(data) < 12:

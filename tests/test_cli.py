@@ -114,6 +114,72 @@ def test_export_annotation_with_control_subset(tmp_path):
     assert all("president" not in task["data"] for task in control)
 
 
+def test_train_sklearn_blocks_unresolved(tmp_path):
+    dataset = _write_dataset(tmp_path)
+    import pytest as _pytest
+
+    df = pd.read_csv(dataset, dtype=str).fillna("")
+    df.loc[df.index[0], "clarity_label"] = "UNRESOLVED"
+    blocked = tmp_path / "blocked.csv"
+    df.to_csv(blocked, index=False, encoding="utf-8")
+    with _pytest.raises(ValueError, match="UNRESOLVED"):
+        main(
+            [
+                "train-sklearn",
+                "--dataset",
+                str(blocked),
+                "--task",
+                "clarity",
+                "--out",
+                str(tmp_path / "out"),
+            ]
+        )
+
+
+def test_export_disagreements_command(tmp_path):
+    adjudicated = pd.DataFrame(
+        {
+            "pair_id": ["P1", "P2"],
+            "clarity_label": ["Clear Reply", "UNRESOLVED"],
+            "evasion_label": ["Explicit", "UNRESOLVED"],
+            "clarity_votes": ["Clear Reply:3", "A:1|B:1|C:1"],
+        }
+    )
+    src = tmp_path / "adjudicated.csv"
+    adjudicated.to_csv(src, index=False, encoding="utf-8")
+    out = tmp_path / "queue.csv"
+    assert main(["export-disagreements", "--adjudicated", str(src), "--out", str(out)]) == 0
+    queue = pd.read_csv(out, dtype=str)
+    assert queue["pair_id"].tolist() == ["P2"]
+
+
+def test_apply_adjudication_command(tmp_path):
+    adjudicated = pd.DataFrame(
+        {
+            "pair_id": ["P1", "P2"],
+            "clarity_label": ["Clear Reply", "UNRESOLVED"],
+            "evasion_label": ["Explicit", "UNRESOLVED"],
+            "clarity_resolved": [True, False],
+            "evasion_resolved": [True, False],
+        }
+    )
+    src = tmp_path / "adjudicated.csv"
+    adjudicated.to_csv(src, index=False, encoding="utf-8")
+    log = tmp_path / "log.csv"
+    log.write_text(
+        "fecha,pair_id,decision_clarity,decision_evasion,adjudicador,motivo,codebook_version\n"
+        "2026-12-11,P2,Ambivalent,Dodging,adjudicador1,Revisado en sesion,2.0\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "final.csv"
+    assert main(["apply-adjudication", "--adjudicated", str(src), "--log", str(log), "--out", str(out)]) == 0
+    final = pd.read_csv(out, dtype=str).fillna("")
+    p2 = final[final["pair_id"] == "P2"].iloc[0]
+    assert p2["clarity_label"] == "Ambivalent"
+    assert p2["evasion_label"] == "Dodging"
+    assert p2["adjudicator"] == "adjudicador1"
+
+
 def test_report_from_metrics(tmp_path):
     metrics = tmp_path / "m.metrics.json"
     metrics.write_text(

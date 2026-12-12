@@ -218,8 +218,13 @@ def train_encoder(
     learning_rate: float | None = None,
     weight_decay: float = 0.01,
     lopo: bool = False,
+    allow_unresolved: bool = False,
 ) -> dict[str, Any]:
-    """Entrena un encoder en un split agrupado o en leave-one-president-out."""
+    """Entrena un encoder en un split agrupado o en leave-one-president-out.
+
+    Con ``allow_unresolved=False`` (por defecto) bloquea el entrenamiento si el
+    dataset contiene filas sin adjudicar (``UNRESOLVED``).
+    """
     settings = config.project().get("splits", {})
     seed = int(seed if seed is not None else settings.get("seed", config.seed()))
     epochs = int(epochs if epochs is not None else 5)
@@ -228,7 +233,13 @@ def train_encoder(
 
     df = pd.read_csv(dataset_path, dtype=str).fillna("")
     label_col = _label_column(task)
-    df = df[df[label_col].astype(str).str.len() > 0].copy()
+    unresolved = df[label_col].astype(str) == "UNRESOLVED"
+    if unresolved.any() and not allow_unresolved:
+        raise ValueError(
+            f"El dataset tiene {int(unresolved.sum())} filas sin adjudicar (UNRESOLVED) "
+            f"para {task}. Resuélvelas con apply-adjudication o usa --allow-unresolved."
+        )
+    df = df[(~unresolved) & (df[label_col].astype(str).str.len() > 0)].copy()
     if len(df) < 20:
         raise ValueError(f"Muy pocos ejemplos etiquetados: {len(df)}")
 

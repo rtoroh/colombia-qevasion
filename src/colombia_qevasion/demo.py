@@ -374,7 +374,7 @@ def annotate_pairs(
     # El adjudicador humano resuelve empates; en la demo usamos ann1 como
     # tie-breaker de claridad y, para la tecnica, la primera tecnica valida del
     # codebook, garantizando siempre la jerarquia QEvation.
-    unresolved = adjudicated["clarity_label"].fillna("") == ""
+    unresolved = adjudicated["clarity_label"] == "UNRESOLVED"
     adjudicated.loc[unresolved, "clarity_label"] = adjudicated.loc[unresolved, "annotator1"]
 
     def _valid_technique(clarity: str) -> str:
