@@ -37,7 +37,7 @@ def test_parse_json_without_json_raises():
 
 def test_zero_shot_parse_garbage_returns_empty():
     assert zero_shot._parse("totalmente roto") == {}
-    assert zero_shot._parse('ruido {"clarity": "Ambiguous"} mas ruido') == {"clarity": "Ambiguous"}
+    assert zero_shot._parse('ruido {"clarity": "Ambivalent"} mas ruido') == {"clarity": "Ambivalent"}
 
 
 def test_zero_shot_prompt_contains_taxonomy_labels():

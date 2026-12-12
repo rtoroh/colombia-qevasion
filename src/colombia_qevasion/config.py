@@ -86,6 +86,12 @@ def evasion_labels() -> list[str]:
     return list(taxonomy()["evasion"]["labels"])
 
 
+def evasion_map() -> dict[str, str]:
+    """Jerarquia tecnica -> claridad (``maps_to_clarity`` de taxonomy.yaml)."""
+    mapping = taxonomy().get("evasion", {}).get("maps_to_clarity", {})
+    return {str(technique): str(clarity) for technique, clarity in mapping.items()}
+
+
 def president_names() -> list[str]:
     return [item["name"] for item in project()["presidents"]]
 

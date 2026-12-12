@@ -77,12 +77,22 @@ def validate_dataset(
             report.errors.append(f"Etiquetas de evasion invalidas: {invalid}")
 
         if "clarity_label" in df.columns:
-            inconsistent = df[
-                (df["clarity_label"].fillna("") == "Clear Reply") & (df["evasion_label"].fillna("") != "")
-            ]
-            if len(inconsistent):
-                report.warnings.append(
-                    f"{len(inconsistent)} pares con clarity='Clear Reply' y evasion no vacia."
+            mapping = config.evasion_map()
+            clarity_col = df["clarity_label"].fillna("").astype(str)
+            evasion_col = labels
+            without_clarity = int(((evasion_col != "") & (clarity_col == "")).sum())
+            if without_clarity:
+                report.errors.append(f"{without_clarity} pares con tecnica de evasion pero sin claridad.")
+            mismatches: list[str] = []
+            for pair_id, clarity_value, evasion_value in zip(
+                df["pair_id"].astype(str), clarity_col, evasion_col
+            ):
+                if evasion_value and clarity_value and mapping.get(evasion_value) != clarity_value:
+                    mismatches.append(pair_id)
+            if mismatches:
+                report.errors.append(
+                    f"Mapeo tecnica->claridad invalido en {len(mismatches)} pares "
+                    f"(ej.: {mismatches[:5]}). Jerarquia esperada: {mapping}"
                 )
     else:
         report.warnings.append("No hay columna evasion_label.")

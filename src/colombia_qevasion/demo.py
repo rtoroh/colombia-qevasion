@@ -78,27 +78,27 @@ QUESTIONS = [
 ANSWER_BANK: dict[str, list[tuple[str | None, str]]] = {
     "Clear Reply": [
         (
-            None,
+            "Explicit",
             "La inversion prevista para {topic} en {year} es de {n} billones de pesos. "
             "Los recursos ya estan aprobados y se ejecutaran por trimestres.",
         ),
         (
-            None,
+            "Explicit",
             "Si. Vamos a aumentar el presupuesto de {topic} en {n} por ciento. El decreto "
             "fue firmado y la entidad ejecutora rinde cuentas cada trimestre.",
         ),
         (
-            None,
+            "Explicit",
             "El responsable es el ministerio del ramo. La entidad tiene metas publicas, "
             "cronograma y reportes trimestrales que puede consultar.",
         ),
         (
-            None,
+            "Explicit",
             "El resultado de {topic} en {year} fue de {n} puntos. La meta era {m} y la "
             "cumplimos con una ejecucion del {n} por ciento.",
         ),
     ],
-    "Ambiguous": [
+    "Ambivalent": [
         (
             "Partial/half-answer",
             "Estamos trabajando en {topic} con todos los sectores. Hay avances importantes "
@@ -122,29 +122,22 @@ ANSWER_BANK: dict[str, list[tuple[str | None, str]]] = {
     ],
     "Clear Non-Reply": [
         (
-            "Deflection",
-            "Prefiero hablar de la vision de pais. Lo importante es la unidad y el trabajo "
-            "conjunto por las regiones.",
-        ),
-        (
             "Declining to answer",
-            "Esa pregunta la responden mejor los tecnicos. Yo quiero destacar el esfuerzo "
-            "del equipo y de la ciudadania.",
-        ),
-        (
-            "General",
-            "Hoy quiero agradecer a los colombianos. El gobierno sigue trabajando por la "
-            "seguridad y la justicia social en cada municipio.",
+            "Esa pregunta la respondera el ministro en su momento. Yo quiero destacar el "
+            "esfuerzo del equipo y de la ciudadania.",
         ),
         (
             "Claims ignorance",
             "No tengo los datos a la mano. Esa cifra la maneja el ministerio y no puedo "
             "confirmarla en este momento.",
         ),
+        (
+            "Clarification",
+            "¿A que se refiere exactamente con ajuste? Con gusto respondo cuando la "
+            "pregunta quede precisa para todos los colombianos.",
+        ),
     ],
 }
-
-EVASION_LABELS = [label for labels in ANSWER_BANK.values() for label, _ in labels if label]
 
 
 def _date_within(rng: np.random.Generator, start: date, end: date) -> date:
@@ -167,7 +160,7 @@ def generate_transcripts(
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    clarity_cycle = ["Clear Reply", "Ambiguous", "Clear Non-Reply"]
+    clarity_cycle = ["Clear Reply", "Ambivalent", "Clear Non-Reply"]
     written: list[Path] = []
 
     for source_index in range(n_sources):
@@ -286,6 +279,10 @@ def _noisy_label(
     if rng.random() < agreement:
         return truth
     alternatives = [label for label in labels if label != truth]
+    if not alternatives:
+        # Unica tecnica valida para esta claridad (p. ej. Explicit bajo Clear
+        # Reply): el codebook obliga a etiquetarla aunque haya desacuerdo.
+        return truth
     return str(rng.choice(alternatives))
 
 
@@ -315,21 +312,27 @@ def annotate_pairs(
 
     clarity_labels = config.clarity_labels()
     evasion_labels = config.evasion_labels()
+    technique_by_clarity: dict[str, list[str]] = {}
+    for technique, clarity in config.evasion_map().items():
+        technique_by_clarity.setdefault(clarity, []).append(technique)
     annotators = [f"ann{index}" for index in range(1, 4)]
     long_rows: list[dict[str, Any]] = []
 
     for _, row in pairs.iterrows():
         key = normalize_text(str(row["question"]))
-        reference = truth.get(key, {"clarity": "Ambiguous", "evasion": "General"})
+        reference = truth.get(key, {"clarity": "Ambivalent", "evasion": "General"})
         clarity_truth = str(reference["clarity"])
         evasion_truth = reference["evasion"]
 
         for annotator in annotators:
+            # Los anotadores siguen el codebook: la tecnica se elige dentro del
+            # conjunto valido para la claridad asignada (jerarquia QEvasion).
             clarity = _noisy_label(rng, clarity_truth, clarity_labels, clarity_agreement)
-            if clarity == "Clear Reply" or evasion_truth is None:
-                evasion = ""
+            valid = technique_by_clarity.get(clarity, evasion_labels)
+            if clarity == clarity_truth and evasion_truth in valid:
+                evasion = _noisy_label(rng, str(evasion_truth), valid, evasion_agreement)
             else:
-                evasion = _noisy_label(rng, str(evasion_truth), evasion_labels, evasion_agreement)
+                evasion = str(rng.choice(valid))
             long_rows.append(
                 {
                     "pair_id": row["pair_id"],
@@ -361,26 +364,32 @@ def annotate_pairs(
     adjudicated["clarity_label"] = adjudicated["clarity_label"].fillna("")
     adjudicated["evasion_label"] = adjudicated["evasion_label"].fillna("")
 
-    evasion_by_annotator: dict[str, dict[str, str]] = {}
     for annotator in annotators:
         mapping = long_df[long_df["annotator"] == annotator].set_index("pair_id")["clarity_label"].to_dict()
         adjudicated[annotator] = adjudicated["pair_id"].map(mapping)
-        evasion_by_annotator[annotator] = (
-            long_df[long_df["annotator"] == annotator].set_index("pair_id")["evasion_label"].to_dict()
-        )
     adjudicated = adjudicated.rename(
         columns={"ann1": "annotator1", "ann2": "annotator2", "ann3": "annotator3"}
     )
 
     # El adjudicador humano resuelve empates; en la demo usamos ann1 como
-    # tie-breaker para no dejar etiquetas vacias.
+    # tie-breaker de claridad y, para la tecnica, la primera tecnica valida del
+    # codebook, garantizando siempre la jerarquia QEvation.
     unresolved = adjudicated["clarity_label"].fillna("") == ""
     adjudicated.loc[unresolved, "clarity_label"] = adjudicated.loc[unresolved, "annotator1"]
-    unresolved_evasion = (adjudicated["evasion_label"].fillna("") == "") & (
-        adjudicated["clarity_label"].fillna("") != "Clear Reply"
+
+    def _valid_technique(clarity: str) -> str:
+        valid = sorted(technique_by_clarity.get(clarity, evasion_labels))
+        return valid[0] if valid else ""
+
+    clear = adjudicated["clarity_label"] == "Clear Reply"
+    adjudicated.loc[clear, "evasion_label"] = "Explicit"
+    needs_valid = ~clear & (adjudicated["clarity_label"] != "")
+    invalid_map = needs_valid & adjudicated.apply(
+        lambda row: config.evasion_map().get(row["evasion_label"], "") != row["clarity_label"],
+        axis=1,
     )
-    adjudicated.loc[unresolved_evasion, "evasion_label"] = (
-        adjudicated.loc[unresolved_evasion, "pair_id"].map(evasion_by_annotator["ann1"]).fillna("")
+    adjudicated.loc[invalid_map, "evasion_label"] = adjudicated.loc[invalid_map, "clarity_label"].map(
+        _valid_technique
     )
 
     adjudicated_path = out_dir / "annotations_adjudicated.csv"

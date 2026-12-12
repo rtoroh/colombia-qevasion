@@ -7,7 +7,7 @@ def _dataset(rows_per_class: int = 40) -> pd.DataFrame:
     rows = []
     templates = {
         "Clear Reply": "La inversion aprobada es de {n} billones de pesos y se ejecutara por trimestres.",
-        "Ambiguous": "Estamos evaluando alternativas y trabajando con las regiones para definir el rumbo.",
+        "Ambivalent": "Estamos evaluando alternativas y trabajando con las regiones para definir el rumbo.",
         "Clear Non-Reply": "Prefiero hablar de la vision de pais y de la unidad de los colombianos.",
     }
     index = 0

@@ -49,3 +49,42 @@ def test_qa_pair_rejects_empty_answer():
             question="¿Cual es la inversion?",
             answer="  ",
         )
+
+
+def test_qa_pair_accepts_valid_hierarchy():
+    pair = QAPair(
+        pair_id="S1-Q001",
+        source_id="S1",
+        president="Alvaro Uribe",
+        question="¿Cual es la inversion?",
+        answer="La inversion es de tres billones de pesos.",
+        clarity_label="Clear Reply",
+        evasion_label="Explicit",
+    )
+    assert pair.evasion_label == "Explicit"
+
+
+def test_qa_pair_rejects_technique_inconsistent_with_clarity():
+    with pytest.raises(ValidationError, match="no corresponde"):
+        QAPair(
+            pair_id="S1-Q001",
+            source_id="S1",
+            president="Alvaro Uribe",
+            question="¿Cual es la inversion?",
+            answer="La inversion es de tres billones de pesos.",
+            clarity_label="Clear Reply",
+            evasion_label="Dodging",
+        )
+
+
+def test_qa_pair_allows_technique_without_clarity():
+    # Sin claridad no se puede verificar la jerarquia: lo detecta validate_dataset.
+    pair = QAPair(
+        pair_id="S1-Q001",
+        source_id="S1",
+        president="Alvaro Uribe",
+        question="¿Cual es la inversion?",
+        answer="La inversion es de tres billones de pesos.",
+        evasion_label="Dodging",
+    )
+    assert pair.clarity_label is None

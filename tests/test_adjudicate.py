@@ -37,7 +37,7 @@ def _long():
         {
             "pair_id": ["P1", "P1", "P1", "P2", "P2", "P2"],
             "annotator": ["ann1", "ann2", "ann3", "ann1", "ann2", "ann3"],
-            "clarity_label": ["Clear Reply", "Clear Reply", "Ambiguous", "A", "B", "C"],
+            "clarity_label": ["Clear Reply", "Clear Reply", "Ambivalent", "A", "B", "C"],
             "evasion_label": ["", "", "Dodging", "General", "Deflection", "General"],
         }
     )
@@ -52,7 +52,7 @@ def test_adjudicate_long_columns():
     assert row["clarity_n_raters"] == 3
     assert row["clarity_agreement"] == pytest.approx(2 / 3, abs=1e-4)
     assert "Clear Reply:2" in row["clarity_votes"]
-    assert "Ambiguous:1" in row["clarity_votes"]
+    assert "Ambivalent:1" in row["clarity_votes"]
 
 
 def test_adjudicate_long_unresolved_on_tie():
@@ -76,8 +76,26 @@ def test_adjudicate_both_merges_tasks():
 def test_adjudicate_both_enforces_clear_reply_consistency():
     result = adjudicate_both(_long(), enforce_consistency=True)
     p1 = result[result["pair_id"] == "P1"].iloc[0]
-    # Clear Reply fuerza evasion vacia aunque hubiera votos de evasion.
-    assert p1["evasion_label"] == ""
+    # Bajo Clear Reply la tecnica es siempre Explicit (jerarquia QEvasion).
+    assert p1["evasion_label"] == "Explicit"
+    assert bool(p1["evasion_resolved"]) is True
+
+
+def test_adjudicate_both_clears_explicit_outside_clear_reply():
+    df = pd.DataFrame(
+        {
+            "pair_id": ["P1", "P1", "P1"],
+            "annotator": ["ann1", "ann2", "ann3"],
+            "clarity_label": ["Ambivalent", "Ambivalent", "Ambivalent"],
+            "evasion_label": ["Explicit", "Explicit", "Dodging"],
+        }
+    )
+    result = adjudicate_both(df, enforce_consistency=True)
+    row = result.iloc[0]
+    assert row["clarity_label"] == "Ambivalent"
+    # Explicit solo es valido bajo Clear Reply: se invalida para re-adjudicar.
+    assert row["evasion_label"] == ""
+    assert bool(row["evasion_resolved"]) is False
 
 
 def test_adjudicate_both_consistency_disabled_keeps_evasion():

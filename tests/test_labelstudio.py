@@ -46,7 +46,7 @@ EXPORT_PAYLOAD = [
                 "was_cancelled": True,  # cancelada: debe ignorarse
                 "completed_at": "2026-01-01T11:00:00",
                 "result": [
-                    {"from_name": "clarity", "value": {"choices": ["Ambiguous"]}},
+                    {"from_name": "clarity", "value": {"choices": ["Ambivalent"]}},
                 ],
             },
         ],

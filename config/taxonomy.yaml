@@ -1,30 +1,30 @@
-# Taxonomia adaptada de QEvasion (Konstantinos et al., EMNLP 2024 Findings).
-# Fuente: https://github.com/konstantinosftw/Question-Evasion
+# Taxonomia alineada con QEvation (Thomas et al., EMNLP Findings 2024) y
+# CLARITY-SemEval-2026 Task 6. Fuente: aclanthology.org/2024.findings-emnlp.300
 #         https://huggingface.co/datasets/ailsntua/QEvasion
-# Los textos en espanol son una adaptacion para el corpus colombiano.
+# Taxonomia JERARQUICA de dos niveles: la tecnica (nivel 2) queda determinada
+# por la claridad (nivel 1). La tecnica se anota en TODOS los items.
 
-version: "1.0"
+version: "2.0"
 
 clarity:
   labels:
     - Clear Reply
-    - Ambiguous
+    - Ambivalent
     - Clear Non-Reply
   descriptions:
     Clear Reply: >-
-      La respuesta aborda directamente el nucleo de la pregunta y aporta la
-      informacion solicitada, sin ambiguedad relevante. Puede ser incompleta en
-      detalle, pero no elude el tema ni cambia de asunto.
-    Ambiguous: >-
-      La respuesta toca el tema de la pregunta pero no resuelve el nucleo:
-      ofrece generalidades, respuestas parciales, condicionales o reformula la
-      pregunta sin comprometerse con una respuesta verificable.
+      Respuesta que admite una sola interpretacion: la informacion solicitada
+      se declara de forma explicita y en la forma esperada por la pregunta.
+    Ambivalent: >-
+      Se ofrece una respuesta que aparenta ser valida pero admite multiples
+      interpretaciones: toca el tema sin resolver su nucleo (parcial, general,
+      implicita, esquiva o desviada).
     Clear Non-Reply: >-
-      La respuesta no aborda el nucleo de la pregunta: cambia de tema, evade,
-      declina responder, alega ignorancia o responde sobre algo distinto.
+      La respuesta no aporta la informacion pedida: el hablante rehusa
+      responder abierta o indirectamente, alega ignorancia o pide aclaracion.
 
 evasion:
-  # Etiquetas de tecnica de evasion. Se anotan solo cuando clarity != Clear Reply.
+  # Tecnica obligatoria en TODOS los items (bajo Clear Reply es Explicit).
   labels:
     - Explicit
     - Implicit
@@ -35,39 +35,60 @@ evasion:
     - Declining to answer
     - Claims ignorance
     - Clarification
-    - Contradictory
-    - Diffusion
   descriptions:
     Explicit: >-
-      El hablante reconoce de forma explicita que no respondera o que no puede
-      responder la pregunta.
+      La informacion solicitada se declara de forma clara y directa, en la
+      forma esperada por la pregunta.
     Implicit: >-
-      La respuesta sugiere evasion sin declararla: cambios de foco, respuestas
-      condicionales o informacion tangencial.
+      La informacion se insinua pero no se declara: obtener la respuesta
+      requiere un paso de inferencia del oyente.
     Dodging: >-
-      Se esquiva el nucleo mediante rodeos, anecdotas o reformulaciones que no
-      contestan lo preguntado.
+      Se ignora la pregunta por completo: no se reconoce y se pasa a otro
+      asunto.
     General: >-
-      Se responde con generalidades o principios abstractos aplicables a casi
-      cualquier pregunta, sin datos concretos.
+      La informacion dada es demasiado general o carece de la especificidad
+      pedida.
     Deflection: >-
-      Se redirige la conversacion hacia otro tema, actor o agenda.
+      Se inicia sobre el tema de la pregunta pero se desvia el foco hacia un
+      punto distinto del preguntado.
     Partial/half-answer: >-
-      Se responde solo una parte de la pregunta o se responde una pregunta
-      distinta relacionada.
+      Se ofrece solo una parte de la informacion solicitada. En SemEval-2026
+      Task 6 la clase se abrevia como "Partial".
     Declining to answer: >-
-      Se rechaza responder de forma directa, por ejemplo remitiendo a terceros,
-      a otro momento o a un comunicado.
+      Se reconoce la pregunta y se rehusa responder, directa o
+      indirectamente, en ese momento.
     Claims ignorance: >-
-      Se afirma no saber, no recordar o no tener la informacion solicitada.
+      El hablante afirma no saber, no recordar o no disponer de la
+      informacion solicitada.
     Clarification: >-
-      Se pide aclaracion, reformulacion o mas contexto en lugar de responder.
+      No se aporta la informacion y se pide aclaracion o reformulacion de la
+      pregunta.
+
+  # Jerarquia tecnica -> claridad. Validada en schema.py y dataset/validate.py.
+  maps_to_clarity:
+    Explicit: Clear Reply
+    Implicit: Ambivalent
+    Dodging: Ambivalent
+    General: Ambivalent
+    Deflection: Ambivalent
+    Partial/half-answer: Ambivalent
+    Declining to answer: Clear Non-Reply
+    Claims ignorance: Clear Non-Reply
+    Clarification: Clear Non-Reply
+
+  # Fuera del nucleo QEvasion (9 clases). NO se anotan en Label Studio ni
+  # entran al dataset core; conservadas como extension exploratoria del
+  # piloto, activable solo por decision del equipo y versionada aparte.
+  extended:
+    - Contradictory
+    - Diffusion
+  extended_descriptions:
     Contradictory: >-
-      La respuesta contiene afirmaciones que se contradicen entre si o con la
-      pregunta, generando ambiguedad sobre la posicion del hablante.
+      (extension) La respuesta contiene afirmaciones que se contradicen entre
+      si, generando ambiguedad sobre la posicion del hablante.
     Diffusion: >-
-      La respuesta diluye la responsabilidad o la informacion entre multiples
-      actores, procesos o instancias sin fijar una respuesta.
+      (extension) La respuesta diluye la responsabilidad o la informacion
+      entre multiples actores o instancias sin fijar una respuesta.
 
 evasion_ids:
   Explicit: EV01
@@ -79,8 +100,6 @@ evasion_ids:
   Declining to answer: EV07
   Claims ignorance: EV08
   Clarification: EV09
-  Contradictory: EV10
-  Diffusion: EV11
 
 flags:
   multiple_questions: >-
@@ -91,7 +110,9 @@ flags:
     Hay fragmentos relevantes inaudibles o corruptos en la transcripcion.
 
 notes:
-  - "Las etiquetas de evasion no se asignan cuando clarity_label = Clear Reply."
-  - "Contradictory y Diffusion se mantienen como clases opcionales: el codebook
-     debe confirmar si el corpus colombiano las necesita o si se colapsan."
+  - "La tecnica de evasion se anota en TODOS los items; bajo Clear Reply la
+     tecnica es siempre Explicit."
+  - "SemEval-2026 usa 'Partial'/'Claims Ignorance' como formas abreviadas;
+     este corpus usa los valores exactos del dataset QEvasion (HF)."
+  - "Contradictory y Diffusion no forman parte del nucleo (9 clases)."
   - "Cualquier cambio a esta taxonomia exige versionar el archivo y re-entrenar."

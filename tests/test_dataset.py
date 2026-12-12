@@ -39,9 +39,35 @@ def test_validate_detects_unknown_label():
     assert any("invalidas" in error for error in report.errors)
 
 
+def test_validate_detects_invalid_technique_mapping():
+    dataset = build_dataset(_pairs(), dedupe=False)
+    dataset["clarity_label"] = ["Clear Reply", "Ambivalent", "Clear Non-Reply"]
+    dataset["evasion_label"] = ["Explicit", "Dodging", "General"]  # General no es Clear Non-Reply
+    report = validate_dataset(dataset)
+    assert not report.ok
+    assert any("Mapeo tecnica->claridad" in error for error in report.errors)
+
+
+def test_validate_detects_technique_without_clarity():
+    dataset = build_dataset(_pairs(), dedupe=False)
+    dataset["evasion_label"] = ["", "Dodging", ""]
+    report = validate_dataset(dataset)
+    assert not report.ok
+    assert any("sin claridad" in error for error in report.errors)
+
+
+def test_validate_accepts_full_hierarchy():
+    dataset = build_dataset(_pairs(), dedupe=False)
+    dataset["clarity_label"] = ["Clear Reply", "Ambivalent", "Clear Non-Reply"]
+    dataset["evasion_label"] = ["Explicit", "Partial/half-answer", "Claims ignorance"]
+    report = validate_dataset(dataset)
+    assert report.ok
+    assert not any("Mapeo" in error for error in report.errors)
+
+
 def test_convert_to_qevasion_columns():
     dataset = build_dataset(_pairs(), dedupe=False)
-    dataset["clarity_label"] = ["Clear Reply", "Ambiguous", "Clear Non-Reply"]
+    dataset["clarity_label"] = ["Clear Reply", "Ambivalent", "Clear Non-Reply"]
     converted = to_qevasion(dataset, task="clarity")
     assert list(converted.columns) == [
         "interview_question",

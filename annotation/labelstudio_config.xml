@@ -1,8 +1,9 @@
 <View>
-  <Header value="QEvasion Colombia — anotación de claridad y evasión"/>
+  <Header value="QEvasion Colombia — anotación de claridad y técnica (taxonomía v2.0, jerárquica)"/>
   <Style>
     .qa-card { background: #f7f7f8; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
     .meta { color: #555; font-size: 12px; }
+    .hier { color: #444; font-size: 12px; margin-bottom: 8px; }
   </Style>
 
   <View className="qa-card">
@@ -15,30 +16,27 @@
 
   <Header value="1. Claridad de la respuesta"/>
   <Choices name="clarity" toName="answer" choice="single" required="true">
-    <Choice value="Clear Reply" alias="Responde directamente"/>
-    <Choice value="Ambiguous" alias="Toca el tema pero no lo resuelve"/>
-    <Choice value="Clear Non-Reply" alias="No aborda el núcleo"/>
+    <Choice value="Clear Reply" alias="Responde el núcleo; una sola interpretación"/>
+    <Choice value="Ambivalent" alias="Aparenta respuesta válida pero admite varias interpretaciones"/>
+    <Choice value="Clear Non-Reply" alias="No aborda el núcleo: declina, alega ignorancia o pide aclaración"/>
   </Choices>
 
-  <Header value="2. Técnica de evasión (solo si la claridad no es Clear Reply)"/>
-  <Choices
-    name="evasion"
-    toName="answer"
-    choice="single"
-    visibleWhen="choice-selected"
-    whenTagName="clarity"
-    whenChoiceValue="Ambiguous,Clear Non-Reply">
-    <Choice value="Explicit"/>
-    <Choice value="Implicit"/>
-    <Choice value="Dodging"/>
-    <Choice value="General"/>
-    <Choice value="Deflection"/>
-    <Choice value="Partial/half-answer"/>
-    <Choice value="Declining to answer"/>
-    <Choice value="Claims ignorance"/>
-    <Choice value="Clarification"/>
-    <Choice value="Contradictory"/>
-    <Choice value="Diffusion"/>
+  <Header value="2. Técnica (obligatoria en todos los ítems)"/>
+  <View className="hier">
+    Jerarquía — Clear Reply → Explicit · Ambivalent → Implicit, Dodging, General,
+    Deflection, Partial/half-answer · Clear Non-Reply → Declining to answer,
+    Claims ignorance, Clarification.
+  </View>
+  <Choices name="evasion" toName="answer" choice="single" required="true">
+    <Choice value="Explicit" alias="Clear Reply: la información se declara de forma directa y en la forma esperada"/>
+    <Choice value="Implicit" alias="Ambivalent: se insinúa; requiere inferencia"/>
+    <Choice value="Dodging" alias="Ambivalent: ignora la pregunta y pasa a otro asunto"/>
+    <Choice value="General" alias="Ambivalent: demasiado general para lo pedido"/>
+    <Choice value="Deflection" alias="Ambivalent: inicia en el tema y desvía el foco"/>
+    <Choice value="Partial/half-answer" alias="Ambivalent: responde solo una parte"/>
+    <Choice value="Declining to answer" alias="Clear Non-Reply: rehusa responder, directa o indirectamente"/>
+    <Choice value="Claims ignorance" alias="Clear Non-Reply: alega no saber o no tener el dato"/>
+    <Choice value="Clarification" alias="Clear Non-Reply: pide aclaración en lugar de responder"/>
   </Choices>
 
   <Header value="3. Banderas"/>

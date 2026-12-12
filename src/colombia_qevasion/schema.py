@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date as Date
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from . import config
 
@@ -183,6 +183,18 @@ class QAPair(BaseModel):
         if value not in config.evasion_labels():
             raise ValueError(f"Etiqueta de evasion invalida: {value!r}")
         return value
+
+    @model_validator(mode="after")
+    def _evasion_matches_clarity(self) -> "QAPair":
+        """Jerarquia QEvasion: la tecnica debe corresponder a la claridad."""
+        if self.evasion_label and self.clarity_label:
+            expected = config.evasion_map().get(self.evasion_label)
+            if expected is not None and expected != self.clarity_label:
+                raise ValueError(
+                    f"La tecnica {self.evasion_label!r} no corresponde a la "
+                    f"claridad {self.clarity_label!r} (esperado: {expected!r})."
+                )
+        return self
 
 
 @dataclass

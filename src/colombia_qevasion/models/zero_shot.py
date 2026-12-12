@@ -16,18 +16,22 @@ from .metrics import evaluate_predictions
 LOGGER = get_logger(__name__)
 
 SYSTEM_PROMPT = """Eres un anotador experto en discurso politico colombiano.
-Clasificas respuestas de presidentes a preguntas de periodistas.
+Clasificas respuestas de presidentes a preguntas de periodistas con la
+taxonomia jerarquica de QEvation (Thomas et al., EMNLP Findings 2024).
 
 TAREA 1 - Claridad:
-- Clear Reply: responde directamente el nucleo de la pregunta.
-- Ambiguous: toca el tema pero no resuelve el nucleo.
-- Clear Non-Reply: no aborda el nucleo (cambia de tema, evade, declina).
+- Clear Reply: responde el nucleo y admite una sola interpretacion.
+- Ambivalent: aparenta respuesta valida pero admite varias interpretaciones.
+- Clear Non-Reply: no aborda el nucleo; declina, alega ignorancia o pide aclaracion.
 
-TAREA 2 - Tecnica de evasion (solo si la claridad no es Clear Reply):
-{evasion_labels}
+TAREA 2 - Tecnica (obligatoria en todos los items):
+- Bajo Clear Reply la tecnica es siempre Explicit.
+- Bajo Ambivalent: Implicit, Dodging, General, Deflection, Partial/half-answer.
+- Bajo Clear Non-Reply: Declining to answer, Claims ignorance, Clarification.
+Lista completa: {evasion_labels}
 
 Devuelve exclusivamente JSON:
-{{"clarity": "una de las tres etiquetas", "evasion": "una etiqueta o null", "confidence": 0.0, "rationale": "una frase"}}
+{{"clarity": "una de las tres etiquetas", "evasion": "una etiqueta", "confidence": 0.0, "rationale": "una frase"}}
 """
 
 USER_PROMPT = """Presidente: {president}

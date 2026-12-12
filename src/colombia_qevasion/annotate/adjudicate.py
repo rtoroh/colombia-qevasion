@@ -64,18 +64,28 @@ def adjudicate_both(
     rater_col: str = "annotator",
     enforce_consistency: bool = True,
 ) -> pd.DataFrame:
-    """Adjudica claridad y evasion y las une por unidad.
+    """Adjudica claridad y tecnica y las une por unidad.
 
-    Con ``enforce_consistency=True`` se limpia la etiqueta de evasion cuando
-    la claridad adjudicada es ``Clear Reply``, tal como exige el codebook.
+    Con ``enforce_consistency=True`` aplica la jerarquia QEvasion (codebook v2.0):
+    bajo ``Clear Reply`` la tecnica se fija en ``Explicit``; una tecnica
+    ``Explicit`` votada bajo otra claridad se invalida para re-adjudicacion.
     """
     clarity = adjudicate_long(df, unit_col, rater_col, "clarity_label", "clarity")
     evasion = adjudicate_long(df, unit_col, rater_col, "evasion_label", "evasion")
     result = clarity.merge(evasion, on=unit_col, how="outer")
 
     if enforce_consistency and "clarity_label" in result.columns:
-        clear = result["clarity_label"].fillna("") == "Clear Reply"
-        result.loc[clear, "evasion_label"] = ""
+        clarity_col = result["clarity_label"].fillna("")
+        clear = clarity_col == "Clear Reply"
+        result.loc[clear, "evasion_label"] = "Explicit"
         result.loc[clear, "evasion_resolved"] = True
+
+        wrong_explicit = (
+            (clarity_col != "Clear Reply")
+            & (clarity_col != "")
+            & (result["evasion_label"].fillna("") == "Explicit")
+        )
+        result.loc[wrong_explicit, "evasion_label"] = ""
+        result.loc[wrong_explicit, "evasion_resolved"] = False
 
     return result
