@@ -132,10 +132,18 @@ def cmd_segment(args: argparse.Namespace) -> int:
 
 
 def cmd_export(args: argparse.Namespace) -> int:
-    from .annotate.labelstudio import export_tasks
+    from .annotate.labelstudio import assign_control, export_tasks
 
     df = pd.read_csv(args.pairs, dtype=str).fillna("")
-    count = export_tasks(df.to_dict(orient="records"), args.out)
+    records = df.to_dict(orient="records")
+    control_size = args.control_size
+    if control_size is not None and control_size > 0 and args.control_out:
+        control, full = assign_control(records, control_size=control_size)
+        export_tasks(control, args.control_out, include_metadata=False)
+        count = export_tasks(full, args.out, include_metadata=True)
+        print(f"Exportadas {count} tareas completas y {len(control)} de control (cegadas)")
+        return 0
+    count = export_tasks(records, args.out, include_metadata=True)
     print(f"Exportadas {count} tareas")
     return 0
 
@@ -358,7 +366,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     export = sub.add_parser("export-annotation", help="Exporta tareas a Label Studio")
     export.add_argument("--pairs", required=True)
-    export.add_argument("--out", required=True)
+    export.add_argument("--out", required=True, help="JSON de tareas completas")
+    export.add_argument(
+        "--control-out",
+        default=None,
+        help="JSON de tareas de control (cegadas); requiere --control-size > 0",
+    )
+    export.add_argument(
+        "--control-size",
+        type=int,
+        default=None,
+        help="Numero de tareas cegadas (por defecto: 0, sin control)",
+    )
     export.set_defaults(func=cmd_export)
 
     import_cmd = sub.add_parser("import-annotation", help="Importa resultados de Label Studio")

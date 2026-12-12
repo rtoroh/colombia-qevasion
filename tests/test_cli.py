@@ -78,6 +78,42 @@ def test_convert_writes_csv(tmp_path):
     assert list(converted.columns) == ["interview_question", "interview_answer", "question", "label"]
 
 
+def test_export_annotation_with_control_subset(tmp_path):
+    import json as jsonlib
+
+    pairs = tmp_path / "pairs.csv"
+    pd.DataFrame(
+        {
+            "pair_id": [f"S{i}-Q001" for i in range(4)],
+            "president": ["Alvaro Uribe"] * 4,
+            "question": [f"¿P{i}?" for i in range(4)],
+            "answer": ["Una respuesta suficientemente larga."] * 4,
+        }
+    ).to_csv(pairs, index=False, encoding="utf-8")
+
+    full_path = tmp_path / "tasks_full.json"
+    control_path = tmp_path / "tasks_control.json"
+    code = main(
+        [
+            "export-annotation",
+            "--pairs",
+            str(pairs),
+            "--out",
+            str(full_path),
+            "--control-out",
+            str(control_path),
+            "--control-size",
+            "2",
+        ]
+    )
+    assert code == 0
+    full = jsonlib.loads(full_path.read_text(encoding="utf-8"))
+    control = jsonlib.loads(control_path.read_text(encoding="utf-8"))
+    assert len(full) == 2 and len(control) == 2
+    assert all("president" in task["data"] for task in full)
+    assert all("president" not in task["data"] for task in control)
+
+
 def test_report_from_metrics(tmp_path):
     metrics = tmp_path / "m.metrics.json"
     metrics.write_text(
