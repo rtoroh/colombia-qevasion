@@ -26,7 +26,7 @@ para claridad y **α = {{ALPHA_EVASION}}** para evasión. El mejor baseline obtu
 ## 1. Motivación
 
 La evasión de preguntas es un fenómeno discursivo central en la comunicación
-política. QEvasion (Konstantinos et al., 2024) introdujo una taxonomía y un corpus
+política. QEvasion (Thomas et al., 2024) introdujo una taxonomía y un corpus
 en inglés. Este trabajo adapta la tarea al español colombiano y cubre cinco
 presidencias con contextos políticos distintos.
 
@@ -241,7 +241,7 @@ QEvasion.
 
 ## 12. Referencias
 
-1. Konstantinos et al. (2024). *"I Never Said That": A dataset, taxonomy and
+1. Thomas et al. (2024). *"I Never Said That": A dataset, taxonomy and
    baselines on response clarity classification.* Findings of EMNLP.
 2. Krippendorff, K. (2011). *Computing Krippendorff's alpha-reliability.*
 3. Devlin et al. (2019). BERT.

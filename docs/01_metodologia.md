@@ -174,7 +174,7 @@ política (ironía, gesto, contexto).
 
 ## 10. Referencias
 
-- Konstantinos et al. (2024). *"I Never Said That": A dataset, taxonomy and baselines
+- Thomas et al. (2024). *"I Never Said That": A dataset, taxonomy and baselines
   on response clarity classification.* Findings of EMNLP.
 - Repositorio QEvasion: https://github.com/konstantinosftw/Question-Evasion
 - Dataset QEvasion: https://huggingface.co/datasets/ailsntua/QEvasion

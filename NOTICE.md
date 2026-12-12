@@ -4,7 +4,7 @@
 
 Este proyecto adapta la tarea, taxonomía y esquema de datos de:
 
-- **Question-Evasion / QEvasion**, Konstantinos et al., EMNLP 2024 Findings.
+- **Question-Evasion / QEvasion**, Thomas et al., EMNLP 2024 Findings.
 - Repositorio: https://github.com/konstantinosftw/Question-Evasion
 - Dataset: https://huggingface.co/datasets/ailsntua/QEvasion
 - Sitio: https://konstantinosftw.github.io/CLARITY-SemEval-2026/

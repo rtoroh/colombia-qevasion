@@ -127,7 +127,7 @@ Cada par incluye:
 - Anotaciones y documentación: CC BY-NC-SA 4.0.
 - Código: MIT.
 - Texto y audiovisual: de sus autores o medios; no se redistribuye.
-- Taxonomía: QEvasion (Konstantinos et al., 2024), CC BY-NC-ND 4.0.
+- Taxonomía: QEvasion (Thomas et al., 2024), CC BY-NC-ND 4.0.
 
 ## Citación
 

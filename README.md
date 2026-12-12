@@ -42,7 +42,7 @@ data/processed/demo/
 Verificación rápida:
 
 ```bash
-python -m pytest -q          # 89 tests
+python -m pytest -q          # 124 tests
 python -m pytest -q --cov    # con cobertura (umbral minimo: 55%)
 python -m colombia_qevasion.cli check
 ```
@@ -105,7 +105,7 @@ colombia-qevasion/
 ├── docs/                    # metodología, pipeline, revisión, ética
 ├── reports/                 # plantillas de informe y dataset card
 ├── scripts/                 # utilidades (check_environment)
-└── tests/                   # 89 pruebas unitarias (CI: Ubuntu + Windows, Python 3.10/3.12)
+└── tests/                   # 124 pruebas unitarias (CI: Ubuntu + Windows, Python 3.10/3.12)
 ```
 
 ---
@@ -186,7 +186,7 @@ Citación de la tarea original:
 ```bibtex
 @inproceedings{konstantinos2024never,
   title     = {"I Never Said That": A dataset, taxonomy and baselines on response clarity classification},
-  author    = {Konstantinos, Thomas and others},
+  author    = {Thomas, Konstantinos and others},
   booktitle = {Findings of EMNLP},
   year      = {2024}
 }

@@ -18,6 +18,6 @@ references:
   - type: conference-paper
     title: "\"I Never Said That\": A dataset, taxonomy and baselines on response clarity classification"
     authors:
-      - name: "Konstantinos, Thomas"
+      - name: "Thomas, Konstantinos"
     year: 2024
     booktitle: "Findings of EMNLP"

@@ -228,5 +228,5 @@ Sin GPU se puede:
 ## 8. Demo como contrato de integración
 
 La demo (`python -m colombia_qevasion.cli demo`) ejercita **todas** las etapas salvo
-descarga, ASR y anotación humana real. Si la demo pasa, el contrato de datos entre
+descarga, ASR y anotación humana real. Si la demo falla, el contrato de datos entre
 módulos está roto en algún lugar verificable. Ver [`08_guia_revisor.md`](08_guia_revisor.md).
