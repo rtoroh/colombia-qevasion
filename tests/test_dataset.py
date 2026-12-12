@@ -31,6 +31,27 @@ def test_build_assigns_split_group():
     assert dataset["split_group"].tolist() == ["S1", "S1", "S2"]
 
 
+def test_build_preserves_control_columns():
+    pairs = _pairs()
+    pairs["medio"] = ["Pregunta Yamid", " Semana ", "El Tiempo"]
+    pairs["entrevistador"] = ["Yamid Amat", "", "Felipe Zuleta"]
+    pairs["formato"] = ["entrevista_tv", "entrevista_prensa", "rueda_prensa"]
+    pairs["tema"] = ["salud", "reforma agraria", "seguridad"]
+    pairs["tono_pregunta"] = ["neutro", "critico", "neutro"]
+    dataset = build_dataset(pairs, dedupe=False)
+    for column in ("medio", "entrevistador", "formato", "tema", "tono_pregunta"):
+        assert column in dataset.columns
+    assert dataset.iloc[0]["medio"] == "Pregunta Yamid"
+    assert dataset.iloc[1]["medio"] == "Semana"  # normalizado
+
+
+def test_build_backfills_missing_control_columns():
+    dataset = build_dataset(_pairs(), dedupe=False)
+    for column in ("medio", "entrevistador", "formato", "tema", "tono_pregunta"):
+        assert column in dataset.columns
+        assert (dataset[column] == "").all()
+
+
 def test_validate_detects_unknown_label():
     dataset = build_dataset(_pairs(), dedupe=False)
     dataset.loc[0, "clarity_label"] = "Etiqueta inventada"

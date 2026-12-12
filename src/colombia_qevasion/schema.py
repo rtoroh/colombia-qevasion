@@ -123,6 +123,12 @@ class QAPair(BaseModel):
     date: Date | None = None
     url: str = ""
     source_type: str = "desconocido"
+    # Columnas de control del corpus (analisis de sesgo y estratificacion).
+    medio: str = ""
+    entrevistador: str = ""
+    formato: str = ""
+    tema: str = ""
+    tono_pregunta: str = ""
     question_order: int = 1
     question: str
     answer: str

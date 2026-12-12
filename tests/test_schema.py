@@ -88,3 +88,20 @@ def test_qa_pair_allows_technique_without_clarity():
         evasion_label="Dodging",
     )
     assert pair.clarity_label is None
+
+
+def test_qa_pair_accepts_control_columns():
+    pair = QAPair(
+        pair_id="S1-Q001",
+        source_id="S1",
+        president="Alvaro Uribe",
+        question="¿Cual es la inversion?",
+        answer="La inversion es de tres billones de pesos.",
+        medio="Pregunta Yamid",
+        entrevistador="Yamid Amat",
+        formato="entrevista_tv",
+        tema="salud",
+        tono_pregunta="neutro",
+    )
+    assert pair.medio == "Pregunta Yamid"
+    assert pair.tono_pregunta == "neutro"
