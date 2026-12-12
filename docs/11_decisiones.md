@@ -106,7 +106,8 @@ pares QA del corpus principal.
 
 ## D-009 — Triple anotación ciega
 
-**Contexto:** la tarea es subjetiva en la frontera `Ambiguous` / `Clear Non-Reply`.
+**Contexto:** la tarea es subjetiva en la frontera `Ambiguous` / `Clear Non-Reply`
+(hoy `Ambivalent` / `Clear Non-Reply`, ver D-021).
 
 **Decisión:** 3 anotadores independientes por ítem, sin ver etiquetas ajenas.
 

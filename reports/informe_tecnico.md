@@ -63,7 +63,7 @@ responden preguntas de terceros y qué técnicas de evasión emplean?
 | Claridad | n | % |
 |---|---:|---:|
 | Clear Reply | {{CR}} | {{CR_PCT}} |
-| Ambiguous | {{AM}} | {{AM_PCT}} |
+| Ambivalent | {{AM}} | {{AM_PCT}} |
 | Clear Non-Reply | {{CNR}} | {{CNR_PCT}} |
 
 | Evasión | n |
@@ -77,8 +77,6 @@ responden preguntas de terceros y qué técnicas de evasión emplean?
 | Declining to answer | {{DECLINING}} |
 | Claims ignorance | {{IGNORANCE}} |
 | Clarification | {{CLARIFICATION}} |
-| Contradictory | {{CONTRADICTORY}} |
-| Diffusion | {{DIFFUSION}} |
 
 ---
 
@@ -210,7 +208,7 @@ Las diferencias de idioma, dominio y muestreo impiden una comparación directa.
 
 1. Sesgo de disponibilidad y cobertura desigual.
 2. Errores de ASR en material audiovisual.
-3. Subjetividad en la frontera `Ambiguous` / `Clear Non-Reply`.
+3. Subjetividad en la frontera `Ambivalent` / `Clear Non-Reply`.
 4. Pérdida de contexto no verbal.
 5. Muestra pequeña de De la Espriella.
 6. Restricciones de licencia sobre el texto original.

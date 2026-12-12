@@ -9,8 +9,8 @@ Pipeline reproducible para construir, anotar y evaluar un corpus de **evasión d
 
 El proyecto adapta la tarea y la taxonomía de [QEvasion / CLARITY-SemEval-2026](https://github.com/konstantinosftw/Question-Evasion) al español colombiano:
 
-- **Tarea 1 — Claridad:** `Clear Reply`, `Ambiguous`, `Clear Non-Reply`.
-- **Tarea 2 — Técnica de evasión:** 9 clases del paper (+ `Contradictory` y `Diffusion` como clases opcionales).
+- **Tarea 1 — Claridad:** `Clear Reply`, `Ambivalent`, `Clear Non-Reply`.
+- **Tarea 2 — Técnica (obligatoria en todos los ítems):** 9 clases jerárquicas del paper (`Explicit` bajo `Clear Reply`; ver [`config/taxonomy.yaml`](config/taxonomy.yaml) y ADR D-021).
 
 > **Estado:** el repositorio contiene el pipeline completo y una **demo sintética validada**. La recolección del corpus real de 3.100 pares es la siguiente fase (ver [`docs/12_plan_trabajo.md`](docs/12_plan_trabajo.md)). La demo no contiene citas reales: usa plantillas marcadas como sintéticas.
 

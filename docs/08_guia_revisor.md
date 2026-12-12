@@ -70,7 +70,7 @@ Preguntas guía:
   coherente con la pregunta de investigación?
 - ¿Las definiciones de claridad son mutuamente excluyentes y colectivamente
   exhaustivas?
-- ¿La frontera `Ambiguous` / `Clear Non-Reply` está suficientemente operacionalizada?
+- ¿La frontera `Ambivalent` / `Clear Non-Reply` está suficientemente operacionalizada?
 - ¿El split agrupado por fuente evita fuga de datos?
 - ¿El plan de anotación (3 anotadores, alpha ≥ 0.67, adjudicación) es adecuado?
 - ¿Las licencias permiten el uso previsto y protegen a terceros?

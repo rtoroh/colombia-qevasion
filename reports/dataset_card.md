@@ -48,7 +48,7 @@ Cada par incluye:
 | Claridad | n | % |
 |---|---:|---:|
 | Clear Reply | {{CR}} | {{CR_PCT}} |
-| Ambiguous | {{AM}} | {{AM_PCT}} |
+| Ambivalent | {{AM}} | {{AM_PCT}} |
 | Clear Non-Reply | {{CNR}} | {{CNR_PCT}} |
 
 | Evasión | n |
@@ -62,8 +62,6 @@ Cada par incluye:
 | Declining to answer | {{DECLINING}} |
 | Claims ignorance | {{IGNORANCE}} |
 | Clarification | {{CLARIFICATION}} |
-| Contradictory | {{CONTRADICTORY}} |
-| Diffusion | {{DIFFUSION}} |
 
 ## Formatos
 
@@ -107,7 +105,7 @@ Cada par incluye:
 1. **Disponibilidad:** más material de ciertos presidentes y medios.
 2. **Formato:** las entrevistas no son una muestra aleatoria del discurso.
 3. **Transcripción:** errores de ASR en material audiovisual.
-4. **Anotador:** subjetividad en la frontera `Ambiguous` / `Clear Non-Reply`.
+4. **Anotador:** subjetividad en la frontera `Ambivalent` / `Clear Non-Reply`.
 5. **Cobertura:** De la Espriella tiene una ventana de ~4 meses.
 
 ## Limitaciones

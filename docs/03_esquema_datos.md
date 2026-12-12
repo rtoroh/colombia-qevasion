@@ -97,7 +97,7 @@ Tres filas por par (una por anotador).
 |---|---|---|
 | `pair_id` | str | Unidad anotada |
 | `annotator` | str | Identificador del anotador (`ann1`, `ann2`, `ann3`) |
-| `clarity_label` | str | `Clear Reply` / `Ambiguous` / `Clear Non-Reply` |
+| `clarity_label` | str | `Clear Reply` / `Ambivalent` / `Clear Non-Reply` |
 | `evasion_label` | str | Técnica; vacío si claridad es `Clear Reply` |
 | `multiple_questions` | bool | Bandera |
 | `affirmative_questions` | bool | Bandera |

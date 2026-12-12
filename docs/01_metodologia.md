@@ -33,14 +33,18 @@ Esta unidad replica la de QEvasion y permite comparar resultados entre corpus.
 | Etiqueta | Definición operativa |
 |---|---|
 | `Clear Reply` | Aborda el núcleo y aporta información sustantiva |
-| `Ambiguous` | Toca el tema pero no resuelve el núcleo |
+| `Ambivalent` | Toca el tema pero no resuelve el núcleo |
 | `Clear Non-Reply` | No aborda el núcleo: cambia de tema, declina o alega ignorancia |
 
 ### 3.2 Técnica de evasión (tarea secundaria)
 
 Se anota solo cuando la claridad no es `Clear Reply`. Clases: `Explicit`, `Implicit`,
 `Dodging`, `General`, `Deflection`, `Partial/half-answer`, `Declining to answer`,
-`Claims ignorance`, `Clarification`, y las opcionales `Contradictory` y `Diffusion`.
+`Claims ignorance`, `Clarification`. La técnica es **obligatoria en todos los
+ítems** y jerárquica: `Explicit` bajo `Clear Reply`; `Implicit`, `Dodging`,
+`General`, `Deflection` y `Partial/half-answer` bajo `Ambivalent`;
+`Declining to answer`, `Claims ignorance` y `Clarification` bajo
+`Clear Non-Reply` (ADR D-021).
 
 La definición completa, ejemplos y árboles de decisión están en
 [`../annotation/codebook_es.md`](../annotation/codebook_es.md).
@@ -154,7 +158,7 @@ política (ironía, gesto, contexto).
 1. **Sesgo de disponibilidad:** hay más material de unos presidentes y medios.
 2. **Sesgo de transcripción:** el ASR introduce errores; se mitiga con revisión.
 3. **Sesgo de selección:** las entrevistas no son una muestra aleatoria del discurso.
-4. **Subjetividad:** la frontera `Ambiguous` / `Clear Non-Reply` es difusa.
+4. **Subjetividad:** la frontera `Ambivalent` / `Clear Non-Reply` es difusa.
 5. **Contexto:** el corpus pierde gesto, tono y reacciones de la sala.
 6. **Cobertura desigual:** De la Espriella tiene menos material.
 7. **Licencias:** no se puede redistribuir el texto completo de terceros.
